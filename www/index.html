@@ -1,266 +1,971 @@
-<!DOCTYPE html>
-<html lang="id">
-<head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="theme-color" content="#1B2330">
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
 <title>Blokees Battle Sheet</title>
+<meta name="claude:search" content="Aplikasi character sheet dan buku panduan untuk board game tempur figur Ultraman dan robot. Buat banyak karakter dengan point-buy 12 poin, lalu pakai saat main untuk melacak HP, Energi, kartu skill, status dan ronde. Berisi daftar kartu, aturan, tabel senjata dan kalkulator peluang kena. Tampilan HUD sci-fi gelap dengan aksen cyan dan oranye.">
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Saira+Condensed:wght@500;700;800&family=Saira:wght@400;500;600;700&display=swap">
 <style>
-:root{
-  --bg:#E9ECF1; --card:#FFFFFF; --ink:#1B2330; --mute:#5C6677; --line:#CDD3DD;
-  --hp:#D8322B; --atk:#F2B705; --def:#2F5BFF; --mov:#1E9E6A; --bar:#1B2330;
+/* Layout: satu kolom HUD (maks 560px). Header lengket di atas, dock aksi tetap di bawah. Panel bersudut asimetris, judul bagian miring seperti template character sheet. */
+:root {
+  --bg: #050b18;
+  --bg2: #08142a;
+  --panel: #0c1c3a;
+  --panel2: #11284d;
+  --line: #1f5a8a;
+  --line-soft: #14304f;
+  --cyan: #37d5ff;
+  --orange: #ff8a1f;
+  --text: #e9f5ff;
+  --muted: #8fadc7;
+  --t1: #6ee04a;
+  --t2: #4aa8ff;
+  --t3: #ff5a5a;
+  --ok: #3fe08a;
+  --warn: #ffb020;
+  --danger: #ff4d5e;
+  --f-head: "Saira Condensed", "Arial Narrow", Impact, sans-serif;
+  --f-body: "Saira", "Segoe UI", system-ui, sans-serif;
+  color-scheme: dark;
 }
-*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
-html,body{margin:0;height:100%}
-body{background:var(--bg);color:var(--ink);font-family:system-ui,"Roboto",sans-serif;display:flex;flex-direction:column;
-  padding-top:env(safe-area-inset-top,0px)}
-header{padding:14px 18px 8px}
-h1{margin:0;font-size:20px;font-weight:800;letter-spacing:-.01em}
-main{flex:1;overflow-y:auto;padding:8px 14px 90px}
-section{display:none}section.on{display:block}
-.card{background:var(--card);border:2px solid var(--ink);border-radius:6px;padding:12px;margin:0 0 12px;cursor:pointer}
-.card:active{transform:translateY(1px)}
-.top{display:flex;gap:10px;align-items:center;margin-bottom:10px}
-.ini{width:40px;height:40px;background:var(--ink);color:#fff;border-radius:4px;display:grid;place-items:center;font-weight:800;font-size:20px}
-.top h2{margin:0;font-size:17px}
-.top small{color:var(--mute)}
-.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}
-.st{border-radius:4px;padding:6px 0;text-align:center;color:#fff}
-.st b{display:block;font-size:22px;line-height:1.1}
-.st span{font-size:11px;font-weight:700}
-.st.hp{background:var(--hp)}.st.atk{background:var(--atk);color:var(--ink)}
-.st.def{background:var(--def)}.st.mov{background:var(--mov)}
-.chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
-.chip{border:1.5px solid var(--ink);border-radius:20px;padding:3px 10px;font-size:13px}
-.chip:nth-child(3){background:var(--ink);color:#fff}
-.empty{color:var(--mute);text-align:center;padding:30px 10px}
-.fab{position:fixed;right:16px;bottom:calc(76px + env(safe-area-inset-bottom,0px));background:var(--ink);color:#fff;border:0;border-radius:28px;
-  padding:14px 20px;font-size:15px;font-weight:700}
-nav{position:fixed;left:0;right:0;bottom:0;display:flex;background:var(--bar);padding-bottom:env(safe-area-inset-bottom,0px)}
-nav button{flex:1;background:none;border:0;color:#9AA5B8;padding:16px 0;font-size:15px;font-weight:700}
-nav button.on{color:#fff;box-shadow:inset 0 -4px 0 var(--atk)}
-.skill{display:flex;gap:10px;align-items:baseline}
-.skill h2{margin:0;font-size:16px}.skill p{margin:4px 0 0;color:var(--mute);font-size:14px}
-.box{background:var(--card);border:2px solid var(--ink);border-radius:6px;padding:14px;margin-bottom:12px}
-.box h3{margin:0 0 6px;font-size:16px}.box p,.box li{font-size:14.5px;line-height:1.5;margin:4px 0}
-.box ul{padding-left:20px;margin:6px 0}
-textarea,input,select{width:100%;font:inherit;padding:10px;border:2px solid var(--ink);border-radius:4px;background:#fff;color:var(--ink)}
-textarea{min-height:90px;font-size:12px;word-break:break-all}
-label{display:block;font-size:13px;font-weight:700;margin:10px 0 4px}
-.row{display:flex;gap:8px}.row>div{flex:1}
-button.b{background:var(--ink);color:#fff;border:0;border-radius:4px;padding:11px 16px;font:inherit;font-weight:700}
-button.b.alt{background:#fff;color:var(--ink);border:2px solid var(--ink)}
-button.b.del{background:var(--hp)}
-.acts{display:flex;gap:8px;margin-top:14px;flex-wrap:wrap}
-dialog{border:2px solid var(--ink);border-radius:8px;padding:16px;width:calc(100% - 28px);max-width:460px;max-height:88vh;overflow-y:auto}
-dialog::backdrop{background:rgba(27,35,48,.55)}
-dialog h3{margin:0 0 4px}
-#toast{position:fixed;left:50%;bottom:calc(140px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);background:var(--ink);color:#fff;
-  padding:10px 16px;border-radius:6px;font-size:14px;opacity:0;pointer-events:none;transition:opacity .2s}
-#toast.on{opacity:1}
-@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+* { box-sizing: border-box; }
+html { background: var(--bg); }
+body {
+  background:
+    radial-gradient(120% 60% at 50% -10%, rgba(55,213,255,.14), transparent 60%),
+    var(--bg);
+  color: var(--text);
+  font: 400 15px/1.45 var(--f-body);
+  padding-block: 0;
+  padding-left: max(16px, env(safe-area-inset-left, 0px));
+  padding-right: max(16px, env(safe-area-inset-right, 0px));
+  min-height: 100%;
+  -webkit-tap-highlight-color: transparent;
+}
+body::before {
+  content: ""; position: fixed; inset: 0 0 auto; height: env(safe-area-inset-top, 0px);
+  background: var(--bg); z-index: 30;
+}
+button, input, select, textarea { font: inherit; color: inherit; }
+button { cursor: pointer; }
+.app { max-width: 560px; margin: 0 auto; padding-bottom: 112px; }
+h1, h2, h3 { margin: 0; font-family: var(--f-head); font-style: italic; text-transform: uppercase; letter-spacing: .03em; }
+small, .muted { color: var(--muted); }
+:focus-visible { outline: 2px solid var(--cyan); outline-offset: 2px; }
+
+/* top bar */
+.top {
+  position: sticky; top: env(safe-area-inset-top, 0px); z-index: 20; background: var(--bg);
+  display: flex; align-items: center; gap: 10px; padding: 12px 0 10px; border-bottom: 1px solid var(--line-soft); margin-bottom: 14px;
+}
+.top h1 { font-size: 1.55rem; font-weight: 800; line-height: 1.05; flex: 1; min-width: 0; overflow-wrap: anywhere; }
+.top h1 small { display: block; font: 500 .8rem var(--f-body); font-style: normal; text-transform: none; letter-spacing: 0; }
+.iconbtn { width: 44px; height: 44px; flex: none; border: 1px solid var(--line); background: var(--panel); border-radius: 10px 3px 10px 3px; font-size: 1.2rem; display: grid; place-items: center; }
+
+/* panels */
+.panel {
+  position: relative; background: linear-gradient(180deg, var(--panel), var(--bg2));
+  border: 1px solid var(--line); border-radius: 14px 4px 14px 4px; padding: 14px;
+  box-shadow: inset 0 0 0 1px rgba(55,213,255,.05), 0 0 22px rgba(55,213,255,.06);
+}
+.panel::after { content: ""; position: absolute; top: -1px; right: 18px; width: 38px; height: 3px; background: var(--orange); }
+.stack { display: grid; gap: 14px; }
+.sec {
+  display: inline-block; margin: 0 0 12px; padding: 3px 18px 3px 14px; background: #07152c; border: 1px solid var(--cyan);
+  transform: skewX(-14deg); font: italic 800 1.05rem var(--f-head); text-transform: uppercase; letter-spacing: .05em;
+}
+.sec > span { display: inline-block; transform: skewX(14deg); }
+.row { display: flex; gap: 10px; align-items: center; }
+.row.wrap { flex-wrap: wrap; }
+.grow { flex: 1; min-width: 0; }
+
+/* buttons */
+.btn {
+  min-height: 44px; padding: 8px 16px; border: 1px solid var(--line); background: var(--panel2); border-radius: 10px 3px 10px 3px;
+  font: italic 700 1rem var(--f-head); text-transform: uppercase; letter-spacing: .05em;
+}
+.btn:active { transform: translateY(1px); }
+.btn.pri { background: linear-gradient(180deg, #1d8fc2, #0e5d8a); border-color: var(--cyan); }
+.btn.ok { background: #0f4a33; border-color: var(--ok); }
+.btn.danger { background: #55141f; border-color: var(--danger); }
+.btn.ghost { background: transparent; }
+.btn.sm { min-height: 38px; padding: 4px 12px; font-size: .9rem; }
+.btn.big { min-height: 52px; font-size: 1.15rem; }
+.btn[disabled] { opacity: .4; cursor: not-allowed; }
+.btn.block { width: 100%; }
+
+/* inputs */
+label.f { display: grid; gap: 4px; font: 600 .78rem var(--f-body); text-transform: uppercase; letter-spacing: .08em; color: var(--muted); }
+input[type=text], input[type=number], select, textarea {
+  width: 100%; min-height: 44px; padding: 8px 12px; background: #06122a; border: 1px solid var(--line); border-radius: 8px 3px 8px 3px;
+  font-size: 1rem; text-transform: none; letter-spacing: 0; color: var(--text);
+}
+textarea { min-height: 76px; resize: vertical; }
+
+/* chips */
+.chips { display: flex; flex-wrap: wrap; gap: 8px; }
+.chip { display: inline-flex; align-items: center; gap: 6px; padding: 3px 10px; border: 1px solid var(--line); border-radius: 999px; background: #07152c; font-size: .82rem; }
+.chip.warn { border-color: var(--warn); color: var(--warn); }
+.chip.bad { border-color: var(--danger); color: var(--danger); }
+.chip.good { border-color: var(--ok); color: var(--ok); }
+.chip.tier1 { border-color: var(--t1); color: var(--t1); }
+.chip.tier2 { border-color: var(--t2); color: var(--t2); }
+.chip.tier3 { border-color: var(--t3); color: var(--t3); }
+button.chip { min-height: 38px; padding: 4px 14px; }
+button.chip[aria-pressed=true] { background: var(--panel2); border-color: var(--cyan); color: var(--cyan); }
+
+/* character list */
+.char { display: grid; grid-template-columns: 76px 1fr; gap: 12px; }
+.fig { width: 76px; height: 76px; border: 1px solid var(--cyan); border-radius: 10px 3px 10px 3px; background: #06122a; display: grid; place-items: center; overflow: hidden; color: var(--line); font: italic 800 1.8rem var(--f-head); }
+.fig img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.char h2 { font-size: 1.35rem; font-weight: 800; overflow-wrap: anywhere; }
+.mini { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; margin: 8px 0; }
+.mini div { text-align: center; background: #07152c; border: 1px solid var(--line-soft); border-radius: 6px; padding: 4px 2px; }
+.mini b { display: block; font: 800 1.15rem var(--f-head); }
+.mini small { font-size: .68rem; text-transform: uppercase; letter-spacing: .08em; }
+.cardsline { font-size: .85rem; color: var(--muted); overflow-wrap: anywhere; }
+.char-actions { grid-column: 1 / -1; display: flex; flex-wrap: wrap; gap: 8px; }
+
+/* editor */
+.srow { display: grid; grid-template-columns: 1fr auto 74px; gap: 10px; align-items: center; padding: 10px 0; border-top: 1px solid var(--line-soft); }
+.srow:first-of-type { border-top: 0; }
+.sl b { font: italic 800 1.2rem var(--f-head); display: block; }
+.sl small { font-size: .72rem; line-height: 1.2; display: block; }
+.step { display: flex; align-items: center; gap: 6px; }
+.step button { width: 44px; height: 44px; border: 1px solid var(--line); background: var(--panel2); border-radius: 8px 3px 8px 3px; font-size: 1.3rem; }
+.step button[disabled] { opacity: .35; }
+.step output { min-width: 26px; text-align: center; font: 800 1.2rem var(--f-head); }
+.sv { text-align: right; }
+.sv b { font: 800 1.4rem var(--f-head); display: block; line-height: 1; }
+.sv small { font-size: .7rem; }
+.budget { display: flex; justify-content: space-between; align-items: baseline; padding: 10px 12px; margin-top: 6px; background: #07152c; border: 1px solid var(--line); border-radius: 8px 3px 8px 3px; }
+.budget b { font: 800 1.6rem var(--f-head); }
+.budget.okb { border-color: var(--ok); }
+.budget.okb b { color: var(--ok); }
+.budget.badb { border-color: var(--danger); }
+.budget.badb b { color: var(--danger); }
+.tiersel { border: 2px solid var(--tc); border-radius: 12px 4px 12px 4px; padding: 10px; display: grid; gap: 8px; background: rgba(5,11,24,.5); }
+.tiersel .tag { align-self: start; justify-self: start; background: var(--tc); color: #04101e; font: italic 800 .9rem var(--f-head); text-transform: uppercase; padding: 2px 12px 2px 8px; transform: skewX(-12deg); }
+.tiersel .tag > span { display: inline-block; transform: skewX(12deg); }
+.t1 { --tc: var(--t1); } .t2 { --tc: var(--t2); } .t3 { --tc: var(--t3); }
+.cinfo { font-size: .85rem; color: var(--muted); }
+
+/* play */
+.banner { padding: 12px 14px; border: 1px solid var(--danger); background: #3a0f18; border-radius: 10px 3px 10px 3px; font: italic 800 1.25rem var(--f-head); text-transform: uppercase; letter-spacing: .04em; color: #ffb0b8; text-align: center; }
+.stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+.stats > div { text-align: center; background: #07152c; border: 1px solid var(--line-soft); border-radius: 8px 3px 8px 3px; padding: 6px 4px; }
+.stats b { display: block; font: 800 1.7rem/1.1 var(--f-head); }
+.stats small { font-size: .7rem; text-transform: uppercase; letter-spacing: .08em; }
+.stats small.sub { display: block; text-transform: none; letter-spacing: 0; font-size: .7rem; }
+.vital { display: flex; align-items: baseline; justify-content: space-between; gap: 10px; }
+.vital .lab { font: italic 800 1.4rem var(--f-head); }
+.vital .num { font: 800 2.6rem/1 var(--f-head); font-variant-numeric: tabular-nums; }
+.vital .num small { font-size: 1.2rem; color: var(--muted); }
+.bar { height: 14px; background: #06122a; border: 1px solid var(--line); border-radius: 7px 2px 7px 2px; overflow: hidden; margin: 8px 0 12px; }
+.bar i { display: block; height: 100%; background: linear-gradient(90deg, #17a4d6, var(--cyan)); transition: width .25s; }
+.bar.mid i { background: linear-gradient(90deg, #d68a17, var(--warn)); }
+.bar.low i { background: linear-gradient(90deg, #c92a3b, var(--danger)); }
+.hpctl { display: grid; grid-template-columns: 1fr 92px 1fr; gap: 8px; align-items: stretch; }
+.hpctl input { text-align: center; font: 800 1.5rem var(--f-head); min-height: 52px; }
+.pips { display: grid; grid-template-columns: repeat(10, 1fr); gap: 5px; margin: 10px 0 12px; }
+.pip { aspect-ratio: 1; border-radius: 50%; border: 2px solid var(--cyan); background: transparent; }
+.pip.zone { border-color: var(--orange); }
+.pip.on { background: var(--cyan); box-shadow: 0 0 8px rgba(55,213,255,.6); }
+.pip.on.zone { background: var(--orange); box-shadow: 0 0 8px rgba(255,138,31,.6); }
+.enctl { display: grid; grid-template-columns: 64px 1fr 64px; gap: 8px; align-items: center; }
+.enctl .btn { font-size: 1.6rem; min-height: 52px; padding: 0; }
+.enctl output { text-align: center; font: 800 2.2rem var(--f-head); }
+.skills { display: grid; gap: 10px; }
+.skill {
+  display: grid; gap: 3px; width: 100%; text-align: left; padding: 10px 12px 10px 14px; min-height: 96px;
+  background: linear-gradient(180deg, var(--panel2), var(--panel)); border: 2px solid var(--tc); border-radius: 12px 4px 12px 4px; transition: opacity .15s, filter .15s;
+}
+.skill .tag { justify-self: start; background: var(--tc); color: #04101e; font: italic 800 .85rem var(--f-head); text-transform: uppercase; padding: 1px 10px 1px 8px; transform: skewX(-12deg); }
+.skill .tag > span { display: inline-block; transform: skewX(12deg); }
+.skill .sname { font: italic 800 1.35rem var(--f-head); text-transform: uppercase; line-height: 1.1; overflow-wrap: anywhere; }
+.skill .scard { font-size: .8rem; color: var(--muted); }
+.skill .sstats { font-size: .85rem; }
+.skill .sfx { font-size: .8rem; color: var(--muted); }
+.skill .sstate { font: italic 700 .85rem var(--f-head); text-transform: uppercase; letter-spacing: .05em; color: var(--tc); }
+.skill.dim { opacity: .4; filter: saturate(.3); }
+.skill.dim .sstate { color: var(--muted); }
+.checks { display: grid; gap: 8px; }
+.check { display: flex; align-items: center; gap: 12px; width: 100%; min-height: 48px; padding: 6px 12px; text-align: left; background: #07152c; border: 1px solid var(--line); border-radius: 10px 3px 10px 3px; }
+.check .box { width: 28px; height: 28px; flex: none; border: 2px solid var(--cyan); border-radius: 50%; display: grid; place-items: center; font-weight: 800; color: #04101e; }
+.check[aria-pressed=true] { border-color: var(--cyan); background: var(--panel2); }
+.check[aria-pressed=true] .box { background: var(--cyan); }
+.check .cl { flex: 1; min-width: 0; font: italic 800 1.1rem var(--f-head); text-transform: uppercase; }
+.check .cl small { display: block; font: 400 .78rem var(--f-body); text-transform: none; font-style: normal; }
+.check.auto { cursor: default; }
+.check.auto.on { border-color: var(--orange); background: #35210a; }
+.check.auto.on .box { background: var(--orange); border-color: var(--orange); }
+.log { margin: 0; padding: 0; list-style: none; display: grid; gap: 4px; font-size: .88rem; }
+.log li { display: flex; gap: 8px; }
+.log li b { color: var(--cyan); font-variant-numeric: tabular-nums; min-width: 2.4em; }
+
+/* docks and toast */
+.dock {
+  position: fixed; left: 0; right: 0; bottom: 0; z-index: 25; background: rgba(5,11,24,.96); border-top: 1px solid var(--line);
+  padding: 10px max(16px, env(safe-area-inset-right, 0px)) calc(10px + env(safe-area-inset-bottom, 0px)) max(16px, env(safe-area-inset-left, 0px));
+}
+.dock-in { max-width: 560px; margin: 0 auto; display: flex; gap: 10px; }
+.dock-in > * { flex: 1; }
+.dock-in .btn[aria-current=page] { background: var(--panel2); border-color: var(--cyan); color: var(--cyan); }
+#toast {
+  position: fixed; left: 50%; bottom: calc(86px + env(safe-area-inset-bottom, 0px)); transform: translateX(-50%); z-index: 40; max-width: min(92vw, 520px);
+  background: #0b2a4a; border: 1px solid var(--cyan); border-radius: 10px 3px 10px 3px; padding: 10px 16px; font-weight: 600; box-shadow: 0 6px 24px rgba(0,0,0,.5);
+}
+#toast.bad { border-color: var(--danger); background: #3a0f18; }
+
+/* guide */
+.tabs { display: flex; gap: 6px; overflow-x: auto; padding-bottom: 4px; margin-bottom: 12px; }
+.tabs .btn { flex: none; }
+.tabs .btn[aria-selected=true] { background: var(--panel2); border-color: var(--cyan); color: var(--cyan); }
+.gcards { display: grid; gap: 10px; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); }
+.gcard { border: 2px solid var(--tc); border-radius: 12px 4px 12px 4px; background: var(--panel); padding: 10px 12px; display: grid; gap: 4px; min-width: 0; }
+.gcard h3 { font-size: 1.25rem; font-weight: 800; }
+.gcard dl { margin: 0; display: grid; grid-template-columns: auto 1fr; gap: 2px 10px; font-size: .88rem; }
+.gcard dt { color: var(--muted); }
+.gcard dd { margin: 0; }
+details.rule { border: 1px solid var(--line); border-radius: 10px 3px 10px 3px; background: var(--panel); margin-bottom: 8px; }
+details.rule summary { padding: 12px 14px; cursor: pointer; font: italic 800 1.1rem var(--f-head); text-transform: uppercase; letter-spacing: .03em; list-style-position: inside; }
+details.rule .rb { padding: 0 14px 12px; }
+details.rule .rb p { margin: 0 0 8px; }
+details.rule .rb ul { margin: 0 0 8px; padding-left: 20px; }
+.tw { overflow-x: auto; }
+table { border-collapse: collapse; width: 100%; font-size: .88rem; }
+th, td { text-align: left; padding: 7px 10px; border-bottom: 1px solid var(--line-soft); vertical-align: top; }
+th { font: italic 800 .85rem var(--f-head); text-transform: uppercase; letter-spacing: .05em; color: var(--cyan); white-space: nowrap; }
+table.num td, table.num th { text-align: center; font-variant-numeric: tabular-nums; }
+.calc { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.result { text-align: center; font: 800 3rem var(--f-head); color: var(--cyan); margin: 8px 0 0; }
+.empty { text-align: center; padding: 26px 16px; }
+.empty h2 { font-size: 1.5rem; font-weight: 800; margin-bottom: 6px; }
+.hex { width: 56px; height: 64px; margin: 0 auto 10px; opacity: .8; }
+.sk-actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 6px; }
+.gcard small.hint { color: var(--muted); }
+@media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
+@media (max-width: 380px) {
+  .srow { grid-template-columns: 1fr auto 60px; gap: 6px; }
+  .hpctl { grid-template-columns: 1fr 76px 1fr; }
+  .char { grid-template-columns: 64px 1fr; }
+  .fig { width: 64px; height: 64px; }
+}
 </style>
-</head>
-<body>
-<header><h1>Blokees Battle Sheet</h1></header>
-<main>
-  <section id="daftar" class="on"><div id="chars"></div></section>
-  <section id="skill"><div id="skills"></div></section>
-  <section id="panduan">
-    <div class="box"><h3>Cara pakai</h3>
-      <ul>
-        <li>Di tab <b>Karakter</b>, ketuk <b>Tambah karakter</b> untuk membuat kartu baru. Ketuk kartu untuk mengubah atau menghapusnya.</li>
-        <li>Di tab <b>Skill</b>, simpan skill beserta deskripsi efeknya. Nama skill muncul sebagai saran saat mengisi kartu karakter.</li>
-        <li>Setiap karakter punya 3 slot skill: dasar, menengah, dan pamungkas.</li>
-      </ul></div>
-    <div class="box"><h3>Arti statistik</h3>
-      <ul>
-        <li><b>HP</b>: daya tahan karakter.</li>
-        <li><b>ATK</b>: bonus serangan yang ditambahkan ke lemparan.</li>
-        <li><b>DEF</b>: nilai yang harus dilampaui agar serangan mengenai.</li>
-        <li><b>MOV</b>: jarak gerak per giliran.</li>
-      </ul></div>
-    <div class="box"><h3>Cadangkan dan pulihkan</h3>
-      <p>Data tersimpan di perangkat ini. Salin kode cadangan untuk memindahkannya ke perangkat lain atau teman.</p>
-      <div class="acts"><button class="b" id="copyBk">Salin kode cadangan</button></div>
-      <label for="restoreTxt">Tempel kode di sini</label>
-      <textarea id="restoreTxt" placeholder="BBS1:..."></textarea>
-      <div class="acts"><button class="b alt" id="restoreBtn">Pulihkan data</button></div>
-      <p id="restoreNote" style="color:var(--mute)"></p>
-    </div>
-  </section>
-</main>
-<button class="fab" id="fab">Tambah karakter</button>
-<nav>
-  <button data-t="daftar" class="on">Karakter</button>
-  <button data-t="skill">Skill</button>
-  <button data-t="panduan">Panduan</button>
-</nav>
-<div id="toast"></div>
 
-<dialog id="dChar">
-  <form method="dialog" id="fChar" onsubmit="return false">
-    <h3 id="dCharT">Karakter</h3>
-    <label for="cName">Nama</label><input id="cName" required maxlength="30">
-    <label for="cType">Tipe</label><input id="cType" maxlength="20" value="Standar">
-    <div class="row">
-      <div><label for="cHp">HP</label><input id="cHp" type="number" inputmode="numeric"></div>
-      <div><label for="cAtk">ATK</label><input id="cAtk" type="number" inputmode="numeric"></div>
-    </div>
-    <div class="row">
-      <div><label for="cDef">DEF</label><input id="cDef" type="number" inputmode="numeric"></div>
-      <div><label for="cMov">MOV</label><input id="cMov" type="number" inputmode="numeric"></div>
-    </div>
-    <label for="cS1">Skill dasar</label><input id="cS1" list="skillList" maxlength="30">
-    <label for="cS2">Skill menengah</label><input id="cS2" list="skillList" maxlength="30">
-    <label for="cS3">Skill pamungkas</label><input id="cS3" list="skillList" maxlength="30">
-    <datalist id="skillList"></datalist>
-    <div class="acts">
-      <button class="b" id="saveChar">Simpan karakter</button>
-      <button class="b del" id="delChar" type="button">Hapus karakter</button>
-      <button class="b alt" id="cancelChar" type="button">Batal</button>
-    </div>
-  </form>
-</dialog>
-
-<dialog id="dSkill">
-  <form method="dialog" id="fSkill" onsubmit="return false">
-    <h3 id="dSkillT">Skill</h3>
-    <label for="sName">Nama skill</label><input id="sName" maxlength="30">
-    <label for="sDesc">Efek</label><textarea id="sDesc" style="font-size:15px;word-break:normal" maxlength="400"></textarea>
-    <div class="acts">
-      <button class="b" id="saveSkill">Simpan skill</button>
-      <button class="b del" id="delSkill" type="button">Hapus skill</button>
-      <button class="b alt" id="cancelSkill" type="button">Batal</button>
-    </div>
-  </form>
-</dialog>
+<div class="app" id="app"></div>
+<div id="toast" role="status" hidden></div>
 
 <script>
-(function(){
-  var KEY='bbs.v1', $=function(i){return document.getElementById(i)};
-  var S={chars:[],skills:[]}, tab='daftar', editC=null, editS=null;
+(function () {
+  'use strict';
 
-  function uid(){return Date.now().toString(36)+Math.random().toString(36).slice(2,6)}
-  function seed(){
-    S.skills=['Pukulan','Heavy Strike','Final Strike','Tembakan Cepat','Beam','Ultimate Beam'].map(function(n){return{id:uid(),name:n,desc:''}});
-    S.chars=[
-      {id:uid(),name:'Zero',type:'Standar',hp:27,atk:4,def:11,mov:5,sk:['Pukulan','Heavy Strike','Final Strike']},
-      {id:uid(),name:'Tiga',type:'Standar',hp:21,atk:4,def:12,mov:5,sk:['Tembakan Cepat','Beam','Ultimate Beam']}
-    ];
-  }
-  function load(){
-    try{var r=localStorage.getItem(KEY); if(r){var d=JSON.parse(r); if(d&&d.chars&&d.skills){S=d;return}}}catch(e){}
-    seed(); save();
-  }
-  function save(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){toast('Penyimpanan gagal')}}
-  function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})}
-  function num(v){var n=parseInt(v,10);return isNaN(n)?0:n}
-  function toast(t){var e=$('toast');e.textContent=t;e.classList.add('on');setTimeout(function(){e.classList.remove('on')},1800)}
+  /* ===== Data kartu dan preset (ubah angka di sini kalau balance berubah) ===== */
+  var BASE_CARDS = [
+    { id: 'pukulan', t: 1, name: 'Pukulan', range: '1 petak (5 ft)', dmg: 'd8', cost: 0, use: 'Tiap giliran', fx: '', kind: 'free' },
+    { id: 'tombak', t: 1, name: 'Tusukan Tombak', range: '2 petak (10 ft)', dmg: 'd6', cost: 0, use: 'Tiap giliran', fx: 'ATK +2 pada serangan ini', kind: 'free' },
+    { id: 'tembakan', t: 1, name: 'Tembakan Cepat', range: '6 petak (30 ft)', dmg: 'd6', cost: 0, use: 'Tiap giliran', fx: '', kind: 'free' },
+    { id: 'dash', t: 1, name: 'Dash Strike', range: '1 petak (5 ft)', dmg: 'd6', cost: 0, use: 'Tiap giliran', fx: 'Gerak +3 petak sebelum menyerang', kind: 'free' },
+    { id: 'guard', t: 1, name: 'Guard', range: 'Diri sendiri', dmg: '-', cost: 0, use: 'Tidak dua giliran berturut-turut', fx: 'DEF +4 sampai awal giliranmu berikutnya', kind: 'guard' },
+    { id: 'beam', t: 2, name: 'Beam', range: '8 petak (40 ft)', dmg: '2d6', cost: 3, use: 'Selama Energi cukup', fx: '', kind: 'cost' },
+    { id: 'gatling', t: 2, name: 'Gatling Burst', range: '5 petak (25 ft)', dmg: '3d4', cost: 3, use: 'Selama Energi cukup', fx: '', kind: 'cost' },
+    { id: 'heavy', t: 2, name: 'Heavy Strike', range: '1 petak (5 ft)', dmg: '2d8', cost: 3, use: 'Selama Energi cukup', fx: '', kind: 'cost' },
+    { id: 'shockwave', t: 2, name: 'Shockwave', range: 'Semua lawan dalam 2 petak (10 ft)', dmg: 'd8', cost: 3, use: 'Selama Energi cukup', fx: 'Lawan terdorong 2 petak', kind: 'cost' },
+    { id: 'barrier', t: 2, name: 'Barrier', range: 'Diri sendiri', dmg: '-', cost: 3, use: 'Selama Energi cukup', fx: 'Serap 6 damage berikutnya, tanpa lempar d20', kind: 'barrier' },
+    { id: 'ultimate', t: 3, name: 'Ultimate Beam', range: '10 petak (50 ft)', dmg: '3d8', cost: 5, use: 'Sekali per game', fx: '', kind: 'ult' },
+    { id: 'final', t: 3, name: 'Final Strike', range: '1 petak (5 ft)', dmg: '2d10', cost: 5, use: 'Sekali per game', fx: 'Lawan terdorong 3 petak', kind: 'ult' },
+    { id: 'recovery', t: 3, name: 'Recovery', range: 'Diri sendiri', dmg: '-', cost: 5, use: 'Sekali per game', fx: 'Pulihkan 10 HP dan 3 Energi', kind: 'recovery' }
+  ];
+  var PRESETS = [
+    { name: 'Petarung', lv: { hp: 4, atk: 4, def: 1, mov: 1 }, cards: { 1: 'pukulan', 2: 'heavy', 3: 'final' } },
+    { name: 'Kilat', lv: { hp: 3, atk: 3, def: 1, mov: 2 }, cards: { 1: 'dash', 2: 'shockwave', 3: 'recovery' } },
+    { name: 'Tank', lv: { hp: 4, atk: 2, def: 3, mov: 0 }, cards: { 1: 'guard', 2: 'heavy', 3: 'recovery' } },
+    { name: 'Penembak', lv: { hp: 2, atk: 4, def: 2, mov: 1 }, cards: { 1: 'tembakan', 2: 'beam', 3: 'ultimate' } }
+  ];
+  var TIERLABEL = { 1: 'Tier 1 · 0 Energi', 2: 'Tier 2 · 3 Energi', 3: 'Tier 3 · 5 Energi · sekali' };
+  var MAXLV = { hp: 4, atk: 4, def: 3, mov: 2 };
+  var STORE_KEY = 'bbs-v1';
+  var SK_KEY = 'bbs-skills-v1';
+  var CARDS = [];
+  var skillStore = { over: {}, custom: [] };
+  var SKFIELDS = ['name', 'range', 'dmg', 'cost', 'use', 'fx', 'kind', 'bar', 'hp', 'en'];
+  var TIERDEF = { 1: { cost: 0, use: 'Tiap giliran', kind: 'free' }, 2: { cost: 3, use: 'Selama Energi cukup', kind: 'cost' }, 3: { cost: 5, use: 'Sekali per game', kind: 'ult' } };
+  var EFFLABEL = { guard: 'Guard: DEF +4, tidak dua giliran berturut-turut', barrier: 'Barrier: menyerap damage berikutnya', recovery: 'Pemulihan HP dan Energi' };
+  function tierName(t) { return 'Tier ' + t + (t === 3 ? ' · sekali per game' : ''); }
+  function tierTag(t, k) { return 'Tier ' + t + ' · ' + k.cost + ' Energi' + (t === 3 ? ' · sekali' : ''); }
+  function effectOf(k) { return (k.kind === 'guard' || k.kind === 'barrier' || k.kind === 'recovery') ? k.kind : 'none'; }
+  function kindFor(eff, t) { return eff === 'none' ? TIERDEF[t].kind : eff; }
 
-  function render(){
-    var c=$('chars');
-    c.innerHTML=S.chars.length?S.chars.map(function(h){
-      var sk=(h.sk||[]).filter(Boolean).map(function(s){return'<span class="chip">'+esc(s)+'</span>'}).join('');
-      return'<div class="card" data-id="'+h.id+'"><div class="top"><div class="ini">'+esc((h.name||'?').charAt(0).toUpperCase())+'</div>'
-      +'<div><h2>'+esc(h.name)+'</h2><small>'+esc(h.type)+'</small></div></div>'
-      +'<div class="stats"><div class="st hp"><b>'+h.hp+'</b><span>HP</span></div>'
-      +'<div class="st atk"><b>'+(h.atk>=0?'+':'')+h.atk+'</b><span>ATK</span></div>'
-      +'<div class="st def"><b>'+h.def+'</b><span>DEF</span></div>'
-      +'<div class="st mov"><b>'+h.mov+'</b><span>MOV</span></div></div>'
-      +'<div class="chips">'+sk+'</div></div>';
-    }).join(''):'<div class="empty">Belum ada karakter. Ketuk Tambah karakter untuk membuat yang pertama.</div>';
-    var s=$('skills');
-    s.innerHTML=S.skills.length?S.skills.map(function(k){
-      return'<div class="card" data-id="'+k.id+'"><div class="skill"><h2>'+esc(k.name)+'</h2></div><p style="margin:4px 0 0;color:var(--mute);font-size:14px">'+(esc(k.desc)||'Belum ada deskripsi efek.')+'</p></div>';
-    }).join(''):'<div class="empty">Belum ada skill. Ketuk Tambah skill untuk membuat yang pertama.</div>';
-    $('skillList').innerHTML=S.skills.map(function(k){return'<option value="'+esc(k.name)+'">'}).join('');
-    $('fab').style.display=tab==='panduan'?'none':'block';
-    $('fab').textContent=tab==='skill'?'Tambah skill':'Tambah karakter';
+  /* ===== Helpers ===== */
+  var app = document.getElementById('app');
+  var toastEl = document.getElementById('toast');
+  var toastTimer = null;
+  function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (m) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[m]; }); }
+  function uid() { return 'c' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6); }
+  function clamp(n, a, b) { n = Math.round(+n); if (!isFinite(n)) n = a; return Math.max(a, Math.min(b, n)); }
+  function cardById(id) { for (var i = 0; i < CARDS.length; i++) if (CARDS[i].id === id) return CARDS[i]; return null; }
+  function toast(msg, bad) {
+    toastEl.textContent = msg; toastEl.className = bad ? 'bad' : ''; toastEl.hidden = false;
+    clearTimeout(toastTimer); toastTimer = setTimeout(function () { toastEl.hidden = true; }, 2600);
   }
 
-  function setTab(t){
-    tab=t;
-    document.querySelectorAll('section').forEach(function(x){x.classList.toggle('on',x.id===t)});
-    document.querySelectorAll('nav button').forEach(function(b){b.classList.toggle('on',b.dataset.t===t)});
+  /* ===== Data skill: bawaan, diedit, buatan sendiri ===== */
+  function sanitizeSkill(o, t) {
+    o = o || {};
+    var tt = clamp(o.t == null ? t : o.t, 1, 3);
+    var kinds = ['free', 'cost', 'ult', 'guard', 'barrier', 'recovery'];
+    return {
+      t: tt,
+      name: String(o.name || 'Tanpa nama').slice(0, 40),
+      range: String(o.range || '-').slice(0, 60),
+      dmg: String(o.dmg || '-').slice(0, 20),
+      cost: clamp(o.cost, 0, 9),
+      use: String(o.use || TIERDEF[tt].use).slice(0, 60),
+      fx: String(o.fx || '').slice(0, 100),
+      kind: kinds.indexOf(o.kind) > -1 ? o.kind : TIERDEF[tt].kind,
+      bar: clamp(o.bar == null ? 6 : o.bar, 1, 99),
+      hp: clamp(o.hp == null ? 10 : o.hp, 0, 99),
+      en: clamp(o.en == null ? 3 : o.en, 0, 20)
+    };
+  }
+  function cleanStore(o) {
+    var out = { over: {}, custom: [] };
+    if (!o || typeof o !== 'object') return out;
+    BASE_CARDS.forEach(function (b) {
+      var x = o.over && o.over[b.id];
+      if (x && typeof x === 'object') { var sk = sanitizeSkill(Object.assign({}, b, x), b.t); sk.t = b.t; out.over[b.id] = sk; }
+    });
+    var seen = {};
+    (Array.isArray(o.custom) ? o.custom : []).slice(0, 100).forEach(function (x) {
+      if (!x || typeof x !== 'object') return;
+      var sk = sanitizeSkill(x, 1);
+      var rid = String(x.id || uid()).replace(/[^A-Za-z0-9]/g, '').slice(0, 23);
+      sk.id = rid.charAt(0) === 'x' ? rid : 'x' + rid;
+      if (seen[sk.id]) return;
+      seen[sk.id] = 1; out.custom.push(sk);
+    });
+    return out;
+  }
+  function rebuildCards() {
+    CARDS.length = 0;
+    BASE_CARDS.forEach(function (b) {
+      var m = Object.assign({}, b), o = skillStore.over[b.id];
+      if (o) { SKFIELDS.forEach(function (f) { if (o[f] !== undefined) m[f] = o[f]; }); m.src = 'edit'; } else m.src = 'base';
+      CARDS.push(m);
+    });
+    skillStore.custom.forEach(function (sk) { var m = Object.assign({}, sk); m.src = 'custom'; CARDS.push(m); });
+  }
+  function persistSkills() { try { localStorage.setItem(SK_KEY, JSON.stringify(skillStore)); } catch (e) { /* tetap jalan tanpa penyimpanan */ } }
+  function loadSkills() {
+    var raw = null;
+    try { raw = localStorage.getItem(SK_KEY); } catch (e) { raw = null; }
+    skillStore = { over: {}, custom: [] };
+    if (raw) { try { skillStore = cleanStore(JSON.parse(raw)); } catch (e) { skillStore = { over: {}, custom: [] }; } }
+    rebuildCards();
+  }
+  function mergeSkills(o) {
+    var inc = cleanStore(o), n = 0;
+    inc.custom.forEach(function (sk) { if (!cardById(sk.id)) { skillStore.custom.push(sk); n++; } });
+    Object.keys(inc.over).forEach(function (id) { if (!skillStore.over[id]) { skillStore.over[id] = inc.over[id]; n++; } });
+    rebuildCards(); persistSkills();
+    return n;
+  }
+  function repairChars() {
+    var changed = false;
+    db.chars.forEach(function (c) {
+      [1, 2, 3].forEach(function (t) {
+        var k = cardById(c.cards[t]);
+        if (!k || k.t !== t) { c.cards[t] = CARDS.filter(function (x) { return x.t === t; })[0].id; changed = true; }
+      });
+    });
+    if (changed) persist();
+  }
+
+  /* ===== Aturan turunan ===== */
+  function budgetOf(c) { return c.mode === 'team' ? 10 : 12; }
+  function costOf(lv) { return lv.hp + lv.atk + 2 * lv.def + 2 * lv.mov; }
+  function statsOf(c) { return { hp: (c.mode === 'team' ? 12 : 15) + 3 * c.lv.hp, atk: c.lv.atk, def: 10 + c.lv.def, mov: 4 + c.lv.mov }; }
+  function energyStart(c) { return c.mode === 'team' ? 15 : 20; }
+  function newPlay(c) {
+    return { hp: statsOf(c).hp, energy: energyStart(c), round: 1, guard: false, guardCd: 0, barrier: false, barrierMax: 6, barrierLeft: 0, high: false, used3: false, log: [] };
+  }
+
+  function sanitizeChar(o) {
+    if (!o || typeof o !== 'object') return null;
+    var lvIn = o.lv || {};
+    var c = {
+      id: String(o.id || uid()).replace(/[^A-Za-z0-9]/g, '').slice(0, 24) || uid(),
+      name: String(o.name || 'Tanpa nama').slice(0, 40),
+      player: String(o.player || '').slice(0, 40),
+      note: String(o.note || '').slice(0, 300),
+      mode: o.mode === 'team' ? 'team' : 'std',
+      lv: { hp: clamp(lvIn.hp, 0, MAXLV.hp), atk: clamp(lvIn.atk, 0, MAXLV.atk), def: clamp(lvIn.def, 0, MAXLV.def), mov: clamp(lvIn.mov, 0, MAXLV.mov) },
+      cards: {}, moves: {},
+      photo: (typeof o.photo === 'string' && o.photo.indexOf('data:image/') === 0 && o.photo.length < 60000) ? o.photo : ''
+    };
+    [1, 2, 3].forEach(function (t) {
+      var id = o.cards && o.cards[t];
+      var k = cardById(id);
+      if (!k || k.t !== t) k = CARDS.filter(function (x) { return x.t === t; })[0];
+      c.cards[t] = k.id;
+      c.moves[t] = String((o.moves && o.moves[t]) || '').slice(0, 40);
+    });
+    var st = statsOf(c), p = o.play || {};
+    c.play = {
+      hp: clamp(p.hp == null ? st.hp : p.hp, 0, st.hp),
+      energy: clamp(p.energy == null ? energyStart(c) : p.energy, 0, 20),
+      round: clamp(p.round == null ? 1 : p.round, 1, 99),
+      guard: !!p.guard, guardCd: clamp(p.guardCd || 0, 0, 2),
+      barrier: !!p.barrier, barrierMax: clamp(p.barrierMax || 6, 1, 99), barrierLeft: clamp(p.barrierLeft || 0, 0, clamp(p.barrierMax || 6, 1, 99)),
+      high: !!p.high, used3: !!p.used3,
+      log: Array.isArray(p.log) ? p.log.slice(-40).map(function (x) { return { r: clamp(x && x.r, 1, 99), t: String((x && x.t) || '').slice(0, 90) }; }) : []
+    };
+    return c;
+  }
+
+  /* ===== Penyimpanan (di perangkat ini) ===== */
+  var db = { chars: [] };
+  function persist() { try { localStorage.setItem(STORE_KEY, JSON.stringify(db.chars)); } catch (e) { /* tetap jalan tanpa penyimpanan */ } }
+  function seedChar(name, presetIdx) {
+    var pr = PRESETS[presetIdx];
+    return sanitizeChar({ name: name, mode: 'std', lv: pr.lv, cards: pr.cards, note: 'Contoh dari rulebook, boleh dihapus.' });
+  }
+  function load() {
+    var raw = null;
+    try { raw = localStorage.getItem(STORE_KEY); } catch (e) { raw = null; }
+    if (raw == null) { db.chars = [seedChar('Zero (contoh)', 0), seedChar('Tiga (contoh)', 3)]; persist(); return; }
+    try { var arr = JSON.parse(raw); db.chars = (Array.isArray(arr) ? arr : []).map(sanitizeChar).filter(Boolean); } catch (e) { db.chars = []; }
+  }
+  function byId(id) { for (var i = 0; i < db.chars.length; i++) if (db.chars[i].id === id) return db.chars[i]; return null; }
+
+  /* ===== State layar ===== */
+  var draft = null;
+  var skDraft = null;
+  var dmgVal = '';
+  var undo = {};
+  var confirmDel = null, confirmReset = null, confirmTimer = null;
+  var guide = { tab: 'kartu', tier: 'all', q: '' };
+  var lastRoute = '';
+  var wake = null;
+
+  function go(h) { if (location.hash === '#' + h) render(); else location.hash = h; }
+  function askConfirm(kind, id) {
+    if (kind === 'del') { confirmDel = id; confirmReset = null; } else { confirmReset = id; confirmDel = null; }
+    clearTimeout(confirmTimer);
+    confirmTimer = setTimeout(function () { confirmDel = null; confirmReset = null; render(); }, 3500);
     render();
   }
-  document.querySelectorAll('nav button').forEach(function(b){b.onclick=function(){setTab(b.dataset.t)}});
 
-  function openChar(id){
-    editC=id; var h=S.chars.filter(function(x){return x.id===id})[0]||{name:'',type:'Standar',hp:20,atk:0,def:10,mov:5,sk:['','','']};
-    $('dCharT').textContent=id?'Ubah karakter':'Karakter baru';
-    $('cName').value=h.name;$('cType').value=h.type;$('cHp').value=h.hp;$('cAtk').value=h.atk;$('cDef').value=h.def;$('cMov').value=h.mov;
-    $('cS1').value=h.sk[0]||'';$('cS2').value=h.sk[1]||'';$('cS3').value=h.sk[2]||'';
-    $('delChar').style.display=id?'':'none'; $('delChar').textContent='Hapus karakter';
-    $('dChar').showModal();
+  /* ===== Tampilan: daftar karakter ===== */
+  function statMini(c) {
+    var s = statsOf(c);
+    return '<div class="mini"><div><b>' + s.hp + '</b><small>HP</small></div><div><b>+' + s.atk + '</b><small>ATK</small></div><div><b>' + s.def + '</b><small>DEF</small></div><div><b>' + s.mov + '</b><small>MOV</small></div></div>';
   }
-  $('saveChar').onclick=function(){
-    var n=$('cName').value.trim(); if(!n){toast('Isi nama karakter');return}
-    var o={id:editC||uid(),name:n,type:$('cType').value.trim()||'Standar',hp:num($('cHp').value),atk:num($('cAtk').value),def:num($('cDef').value),mov:num($('cMov').value),
-      sk:[$('cS1').value.trim(),$('cS2').value.trim(),$('cS3').value.trim()]};
-    if(editC){S.chars=S.chars.map(function(x){return x.id===editC?o:x})}else{S.chars.push(o)}
-    save();$('dChar').close();render();toast('Karakter disimpan');
-  };
-  $('delChar').onclick=function(){
-    if($('delChar').dataset.arm!==editC){$('delChar').dataset.arm=editC;$('delChar').textContent='Ketuk lagi untuk menghapus';return}
-    S.chars=S.chars.filter(function(x){return x.id!==editC});save();$('dChar').close();$('delChar').dataset.arm='';render();toast('Karakter dihapus');
-  };
-  $('cancelChar').onclick=function(){$('dChar').close()};
-  $('chars').onclick=function(e){var c=e.target.closest('.card');if(c)openChar(c.dataset.id)};
-
-  function openSkill(id){
-    editS=id; var k=S.skills.filter(function(x){return x.id===id})[0]||{name:'',desc:''};
-    $('dSkillT').textContent=id?'Ubah skill':'Skill baru';
-    $('sName').value=k.name;$('sDesc').value=k.desc;
-    $('delSkill').style.display=id?'':'none';$('delSkill').textContent='Hapus skill';
-    $('dSkill').showModal();
+  function cardsLine(c) {
+    return [1, 2, 3].map(function (t) {
+      var k = cardById(c.cards[t]); var m = c.moves[t];
+      return esc(m ? m : k.name);
+    }).join(' · ');
   }
-  $('saveSkill').onclick=function(){
-    var n=$('sName').value.trim(); if(!n){toast('Isi nama skill');return}
-    var o={id:editS||uid(),name:n,desc:$('sDesc').value.trim()};
-    if(editS){S.skills=S.skills.map(function(x){return x.id===editS?o:x})}else{S.skills.push(o)}
-    save();$('dSkill').close();render();toast('Skill disimpan');
-  };
-  $('delSkill').onclick=function(){
-    if($('delSkill').dataset.arm!==editS){$('delSkill').dataset.arm=editS;$('delSkill').textContent='Ketuk lagi untuk menghapus';return}
-    S.skills=S.skills.filter(function(x){return x.id!==editS});save();$('dSkill').close();$('delSkill').dataset.arm='';render();toast('Skill dihapus');
-  };
-  $('cancelSkill').onclick=function(){$('dSkill').close()};
-  $('skills').onclick=function(e){var c=e.target.closest('.card');if(c)openSkill(c.dataset.id)};
-  $('fab').onclick=function(){tab==='skill'?openSkill(null):openChar(null)};
+  function figHTML(c) { return '<div class="fig">' + (c.photo ? '<img alt="" src="' + c.photo + '">' : esc((c.name || '?').charAt(0).toUpperCase())) + '</div>'; }
 
-  function encode(){return'BBS1:'+btoa(unescape(encodeURIComponent(JSON.stringify(S))))}
-  function decode(t){
-    t=t.trim(); if(t.indexOf('BBS1:')!==0)throw 0;
-    var d=JSON.parse(decodeURIComponent(escape(atob(t.slice(5)))));
-    if(!d||!Array.isArray(d.chars)||!Array.isArray(d.skills))throw 0; return d;
+  function viewList() {
+    var h = '<header class="top"><h1>Karakter<small>Blokees Battle Sheet</small></h1><button class="btn pri" data-act="new">+ Buat</button></header>';
+    if (!db.chars.length) {
+      h += '<section class="panel empty"><svg class="hex" viewBox="0 0 56 64" aria-hidden="true"><path d="M28 3 52 17v30L28 61 4 47V17z" fill="none" stroke="#37d5ff" stroke-width="3"/><path d="M28 18 40 25v14L28 46 16 39V25z" fill="none" stroke="#ff8a1f" stroke-width="3"/></svg><h2>Belum ada karakter</h2><p class="muted">Mulai cepat dengan salah satu build dari rulebook, atau buat dari nol.</p><div class="chips" style="justify-content:center">' +
+        PRESETS.map(function (p, i) { return '<button class="btn sm" data-act="mkpreset" data-i="' + i + '">' + esc(p.name) + '</button>'; }).join('') +
+        '</div></section>';
+    } else {
+      h += '<div class="stack">' + db.chars.map(function (c, i) {
+        var delOn = confirmDel === c.id;
+        return '<article class="panel char">' + figHTML(c) +
+          '<div style="min-width:0"><h2>' + esc(c.name) + '</h2><small>' + (c.player ? 'Pemain: ' + esc(c.player) + ' · ' : '') + (c.mode === 'team' ? 'Mode tim' : 'Standar') + '</small>' +
+          statMini(c) + '<div class="cardsline">' + cardsLine(c) + '</div></div>' +
+          '<div class="char-actions"><button class="btn pri sm" data-act="play" data-id="' + c.id + '">Main</button><button class="btn sm" data-act="edit" data-id="' + c.id + '">Ubah</button><button class="btn sm" data-act="dup" data-id="' + c.id + '">Salin</button>' +
+          '<button class="btn sm ghost" data-act="up" data-id="' + c.id + '" aria-label="Naikkan"' + (i === 0 ? ' disabled' : '') + '>↑</button><button class="btn sm ghost" data-act="down" data-id="' + c.id + '" aria-label="Turunkan"' + (i === db.chars.length - 1 ? ' disabled' : '') + '>↓</button>' +
+          '<button class="btn sm danger" data-act="del" data-id="' + c.id + '">' + (delOn ? 'Yakin hapus?' : 'Hapus') + '</button></div></article>';
+      }).join('') + '</div>';
+    }
+    h += '<details class="panel" style="margin-top:14px"><summary style="cursor:pointer;font:italic 800 1.05rem var(--f-head);text-transform:uppercase">Cadangkan dan pulihkan</summary><div class="stack" style="margin-top:10px"><p class="muted" style="margin:0">Karakter dan skill buatanmu tersimpan di browser perangkat ini. Salin kode cadangan untuk memindahkannya ke perangkat lain atau teman.</p><button class="btn block" data-act="export">Salin kode cadangan</button><label class="f">Tempel kode di sini<textarea id="imp" placeholder="Tempel kode cadangan"></textarea></label><button class="btn block" data-act="import">Tambahkan dari kode</button></div></details>';
+    h += dockNav('daftar');
+    return h;
   }
-  $('copyBk').onclick=function(){
-    var code=encode();
-    function fb(){var t=document.createElement('textarea');t.value=code;document.body.appendChild(t);t.select();try{document.execCommand('copy');toast('Kode cadangan disalin')}catch(e){toast('Gagal menyalin')}t.remove()}
-    if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(code).then(function(){toast('Kode cadangan disalin')},fb)}else fb();
-  };
-  $('restoreBtn').onclick=function(){
-    var b=$('restoreBtn');
-    try{var d=decode($('restoreTxt').value)}catch(e){$('restoreNote').textContent='Kode tidak valid. Pastikan kode ditempel utuh, diawali BBS1:';return}
-    if(b.dataset.arm!=='1'){b.dataset.arm='1';b.textContent='Ketuk lagi untuk mengganti data saat ini';return}
-    S=d;save();b.dataset.arm='';b.textContent='Pulihkan data';$('restoreTxt').value='';$('restoreNote').textContent='Data dipulihkan: '+S.chars.length+' karakter, '+S.skills.length+' skill.';render();
-  };
+  function dockNav(cur) {
+    return '<nav class="dock" aria-label="Menu utama"><div class="dock-in"><a class="btn" style="text-align:center;text-decoration:none;display:grid;place-items:center" href="#daftar"' + (cur === 'daftar' ? ' aria-current="page"' : '') + '>Karakter</a><a class="btn" style="text-align:center;text-decoration:none;display:grid;place-items:center" href="#skill"' + (cur === 'skill' ? ' aria-current="page"' : '') + '>Skill</a><a class="btn" style="text-align:center;text-decoration:none;display:grid;place-items:center" href="#panduan"' + (cur === 'panduan' ? ' aria-current="page"' : '') + '>Panduan</a></div></nav>';
+  }
 
-  // Tombol kembali Android: tutup dialog, pindah ke tab Karakter, lalu keluar
-  try{
-    var A=window.Capacitor&&window.Capacitor.Plugins&&window.Capacitor.Plugins.App;
-    if(A&&A.addListener){A.addListener('backButton',function(){
-      var d=document.querySelector('dialog[open]');
-      if(d){d.close();return}
-      if(tab!=='daftar'){setTab('daftar');return}
-      A.exitApp();
-    })}
-  }catch(e){}
+  /* ===== Tampilan: pembuat karakter ===== */
+  function makeDraft(c) {
+    if (!c) return { srcId: 'new', name: '', player: '', note: '', mode: 'std', lv: { hp: 0, atk: 0, def: 0, mov: 0 }, cards: { 1: 'pukulan', 2: 'beam', 3: 'ultimate' }, moves: { 1: '', 2: '', 3: '' }, photo: '' };
+    return { srcId: c.id, name: c.name, player: c.player, note: c.note, mode: c.mode, lv: JSON.parse(JSON.stringify(c.lv)), cards: { 1: c.cards[1], 2: c.cards[2], 3: c.cards[3] }, moves: { 1: c.moves[1], 2: c.moves[2], 3: c.moves[3] }, photo: c.photo };
+  }
+  function draftValid(d) { return d.name.trim().length > 0 && costOf(d.lv) === budgetOf(d); }
 
-  load();render();
+  function viewEdit() {
+    var d = draft, s = statsOf(d), cost = costOf(d.lv), rem = budgetOf(d) - cost;
+    var isNew = d.srcId === 'new';
+    var h = '<header class="top"><button class="iconbtn" data-act="back" aria-label="Kembali">←</button><h1>' + (isNew ? 'Karakter baru' : 'Ubah karakter') + '<small>' + (d.mode === 'team' ? 'Mode tim · 10 poin' : 'Standar · 12 poin') + '</small></h1></header><div class="stack">';
+    if (d.mode === 'std') {
+      h += '<section class="panel"><h2 class="sec"><span>Build cepat</span></h2><div class="chips">' + PRESETS.map(function (p, i) { return '<button class="btn sm" data-act="preset" data-i="' + i + '">' + esc(p.name) + '</button>'; }).join('') + '</div></section>';
+    }
+    h += '<section class="panel"><h2 class="sec"><span>Profil</span></h2><div class="stack" style="gap:10px">' +
+      '<div class="row"><div id="figbox">' + figHTML({ photo: d.photo, name: d.name }) + '</div><div class="grow stack" style="gap:6px"><label class="f">Foto figur<input id="photo" type="file" accept="image/*" style="min-height:44px"></label>' + (d.photo ? '<button class="btn sm ghost" data-act="rmphoto">Hapus foto</button>' : '') + '</div></div>' +
+      '<label class="f">Nama karakter<input id="f-name" data-f="name" type="text" maxlength="40" value="' + esc(d.name) + '" placeholder="Contoh: Zero"></label>' +
+      '<label class="f">Pemain<input id="f-player" data-f="player" type="text" maxlength="40" value="' + esc(d.player) + '"></label>' +
+      '<label class="f">Tipe game<select id="f-mode" data-f="mode"><option value="std"' + (d.mode === 'std' ? ' selected' : '') + '>Standar 1v1 (12 poin, HP dasar 15, Energi 20)</option><option value="team"' + (d.mode === 'team' ? ' selected' : '') + '>Tim 2v2 / 3v3 (10 poin, HP dasar 12, Energi 15)</option></select></label>' +
+      '</div></section>';
+
+    var base = d.mode === 'team' ? 12 : 15;
+    function srow(k, label, hint, per, fin, unit) {
+      var lv = d.lv[k], spent = lv * per;
+      return '<div class="srow"><div class="sl"><b>' + label + '</b><small>' + hint + '</small></div>' +
+        '<div class="step"><button data-act="lv" data-k="' + k + '" data-d="-1" aria-label="Kurangi ' + label + '"' + (lv <= 0 ? ' disabled' : '') + '>−</button><output>' + spent + '</output><button data-act="lv" data-k="' + k + '" data-d="1" aria-label="Tambah ' + label + '"' + (lv >= MAXLV[k] || rem < per ? ' disabled' : '') + '>+</button></div>' +
+        '<div class="sv"><b>' + fin + '</b><small>' + unit + '</small></div></div>';
+    }
+    h += '<section class="panel"><h2 class="sec"><span>Stat (' + budgetOf(d) + ' poin)</span></h2>' +
+      srow('hp', 'HP', 'dasar ' + base + ' · 1 poin = +3 · maks 4 poin', 1, s.hp, 'HP') +
+      srow('atk', 'ATK', 'dasar +0 · 1 poin = +1 · maks 4 poin', 1, '+' + s.atk, 'bonus d20') +
+      srow('def', 'DEF', 'dasar 10 · 2 poin = +1 · maks 6 poin', 2, s.def, 'DEF') +
+      srow('mov', 'MOV', 'dasar 4 · 2 poin = +1 petak · maks 4 poin', 2, s.mov, 'petak') +
+      '<div class="budget ' + (rem === 0 ? 'okb' : (rem < 0 ? 'badb' : '')) + '"><span>' + (rem < 0 ? 'Kelebihan poin' : 'Sisa poin') + '</span><b>' + Math.abs(rem) + '</b></div>' +
+      (rem > 0 ? '<small class="muted">Semua poin harus terpakai sebelum karakter bisa disimpan.</small>' : (rem < 0 ? '<small class="muted">Kurangi stat sampai pas ' + budgetOf(d) + ' poin.</small>' : '')) + '</section>';
+
+    h += '<section class="panel"><h2 class="sec"><span>Kartu skill</span></h2><div class="stack">';
+    [1, 2, 3].forEach(function (t) {
+      var k = cardById(d.cards[t]);
+      var opts = CARDS.filter(function (x) { return x.t === t; }).map(function (x) { return '<option value="' + x.id + '"' + (x.id === d.cards[t] ? ' selected' : '') + '>' + esc(x.name) + ' · ' + esc(x.dmg === '-' ? 'efek' : x.dmg) + ' · ' + esc(x.range) + '</option>'; }).join('');
+      h += '<div class="tiersel t' + t + '"><div class="tag"><span>' + tierName(t) + '</span></div>' +
+        '<label class="f">Kartu<select id="f-card' + t + '" data-f="card' + t + '">' + opts + '</select></label>' +
+        '<div class="cinfo">' + esc(k.range) + ' · damage ' + esc(k.dmg) + ' · ' + esc(k.use) + (k.fx ? ' · ' + esc(k.fx) : '') + '</div>' +
+        '<label class="f">Nama jurus (bebas)<input id="f-mv' + t + '" data-f="mv' + t + '" type="text" maxlength="40" value="' + esc(d.moves[t]) + '" placeholder="Contoh: Specium Ray"></label></div>';
+    });
+    h += '</div></section>';
+    h += '<section class="panel"><h2 class="sec"><span>Catatan</span></h2><label class="f">Catatan<textarea id="f-note" data-f="note" maxlength="300" placeholder="Senjata figur, strategi, dan lain-lain">' + esc(d.note) + '</textarea></label></section></div>';
+    h += '<div class="dock"><div class="dock-in"><button class="btn" data-act="back">Batal</button><button class="btn pri" data-act="save"' + (draftValid(d) ? '' : ' disabled') + '>Simpan</button></div></div>';
+    return h;
+  }
+
+  /* ===== Tampilan: mode bermain ===== */
+  function viewPlay(c) {
+    var s = statsOf(c), p = c.play;
+    var low = p.energy <= 5;
+    var defEff = s.def + (p.guard ? 4 : 0) - (low ? 2 : 0);
+    var parts = ['dasar ' + s.def];
+    if (p.guard) parts.push('Guard +4');
+    if (low) parts.push('timer −2');
+    var ko = p.hp <= 0 ? 'KO · HP habis' : (p.energy <= 0 ? 'Color Timer habis · tumbang' : '');
+    var pct = Math.max(0, Math.min(100, Math.round(p.hp / s.hp * 100)));
+    var barCls = pct <= 25 ? 'low' : (pct <= 50 ? 'mid' : '');
+    var h = '<header class="top"><button class="iconbtn" data-act="back" aria-label="Kembali ke daftar">←</button><h1>' + esc(c.name) + '<small>Ronde ' + p.round + (c.player ? ' · ' + esc(c.player) : '') + '</small></h1>' + figHTML(c).replace('class="fig"', 'class="fig" style="width:44px;height:44px;font-size:1.2rem"') + '</header><div class="stack">';
+    if (ko) h += '<div class="banner" role="alert">' + ko + '</div>';
+    h += '<section class="panel"><div class="stats"><div><b>+' + s.atk + '</b><small>ATK</small></div><div><b>' + defEff + '</b><small>DEF</small><small class="sub">' + parts.join(' · ') + '</small></div><div><b>' + s.mov + '</b><small>MOV</small><small class="sub">petak</small></div></div>' +
+      (p.high ? '<div class="chips" style="margin-top:8px"><span class="chip good">High ground: DEF +1 vs jarak jauh</span></div>' : '') + '</section>';
+
+    h += '<section class="panel"><div class="vital"><span class="lab">HP</span><span class="num">' + p.hp + '<small> / ' + s.hp + '</small></span></div><div class="bar ' + barCls + '"><i style="width:' + pct + '%"></i></div>' +
+      (p.barrier ? '<div class="chips" style="margin:-4px 0 10px"><span class="chip tier2">Barrier menyerap ' + p.barrierLeft + ' / ' + p.barrierMax + ' damage berikutnya</span></div>' : '') +
+      '<div class="hpctl"><button class="btn danger big" data-act="dmg">− Damage</button><input id="dmg" type="number" inputmode="numeric" min="0" step="1" placeholder="0" aria-label="Jumlah damage atau heal"><button class="btn ok big" data-act="heal">+ Heal</button></div></section>';
+
+    var pips = '';
+    for (var i = 1; i <= 20; i++) pips += '<span class="pip' + (i <= 5 ? ' zone' : '') + (i <= p.energy ? ' on' : '') + '"></span>';
+    h += '<section class="panel"><div class="vital"><span class="lab">Energi</span><span class="num">' + p.energy + '<small> / 20</small></span></div><div class="pips" aria-hidden="true">' + pips + '</div>' +
+      '<div class="enctl"><button class="btn big" data-act="enminus" aria-label="Kurangi Energi">−</button><div class="row" style="justify-content:center"><button class="btn sm" data-act="nat1">Nat 1 (Energi −1)</button></div><button class="btn big" data-act="enplus" aria-label="Tambah Energi">+</button></div></section>';
+
+    h += '<section class="panel"><h2 class="sec"><span>Kartu skill</span></h2><div class="skills">';
+    [1, 2, 3].forEach(function (t) {
+      var k = cardById(c.cards[t]), mv = c.moves[t];
+      var dim = false, state, cost = k.cost || 0;
+      if (k.kind === 'guard' && p.guardCd > 0) { dim = true; state = 'Dipakai · ketuk lagi untuk siapkan'; }
+      else if (t === 3 && p.used3) { dim = true; state = 'Dipakai · ketuk lagi untuk siapkan'; }
+      else if (k.kind === 'barrier' && p.barrier) { dim = true; state = 'Barrier masih aktif'; }
+      else if (cost > 0 && p.energy < cost + 1) { dim = true; state = 'Energi kurang (butuh minimal ' + (cost + 1) + ')'; }
+      else if (cost > 0) state = 'Siap · ketuk untuk bayar ' + cost + ' Energi' + (t === 3 ? ' · sekali per game' : '');
+      else state = t === 3 ? 'Siap · sekali per game' : (t === 1 ? 'Siap · gratis, tiap giliran' : 'Siap · gratis');
+      h += '<button class="skill t' + t + (dim ? ' dim' : '') + '" data-act="skill" data-t="' + t + '" aria-label="' + esc((mv || k.name) + ': ' + state) + '"><span class="tag"><span>' + tierTag(t, k) + '</span></span>' +
+        '<span class="sname">' + esc(mv || k.name) + '</span>' + (mv ? '<span class="scard">Kartu: ' + esc(k.name) + '</span>' : '') +
+        '<span class="sstats">' + esc(k.range) + (k.dmg !== '-' ? ' · damage ' + esc(k.dmg) : '') + ' · biaya ' + k.cost + '</span>' + (k.fx ? '<span class="sfx">' + esc(k.fx) + '</span>' : '') +
+        '<span class="sstate">' + esc(state) + '</span></button>';
+    });
+    h += '</div><div class="chips" style="margin-top:12px"><button class="chip" data-act="basic">Serangan Dasar · d4 · 1 petak (dekat) / 3 petak (tembak)</button><button class="chip" data-act="run">Lari · +' + s.mov + ' petak</button></div></section>';
+
+    h += '<section class="panel"><h2 class="sec"><span>Status</span></h2><div class="checks">' +
+      checkBtn('tg-guard', p.guard, 'Guard', 'DEF +4 sampai awal giliranmu berikutnya') +
+      checkBtn('tg-barrier', p.barrier, 'Barrier', p.barrier ? 'Sisa serapan ' + p.barrierLeft + ' dari ' + p.barrierMax : 'Serap ' + p.barrierMax + ' damage berikutnya') +
+      checkBtn('tg-high', p.high, 'High ground', 'DEF +1 terhadap serangan jarak jauh') +
+      '<div class="check auto' + (low ? ' on' : '') + '" role="status"><span class="box">' + (low ? '✓' : '') + '</span><span class="cl">Timer berkedip<small>Otomatis saat Energi 5 atau kurang: DEF −2</small></span></div></div></section>';
+
+    var logs = p.log.slice(-8).reverse();
+    h += '<details class="panel"><summary style="cursor:pointer;font:italic 800 1.05rem var(--f-head);text-transform:uppercase">Riwayat</summary><div style="margin-top:10px">' +
+      (logs.length ? '<ul class="log">' + logs.map(function (l) { return '<li><b>R' + l.r + '</b><span>' + esc(l.t) + '</span></li>'; }).join('') + '</ul>' : '<p class="muted" style="margin:0">Belum ada aksi.</p>') + '</div></details>';
+    h += '<div class="row wrap"><button class="btn danger" data-act="reset">' + (confirmReset === c.id ? 'Yakin reset game?' : 'Reset game') + '</button><button class="btn" data-act="edit" data-id="' + c.id + '">Ubah karakter</button></div></div>';
+    h += '<div class="dock"><div class="dock-in"><button class="btn" data-act="undo"' + ((undo[c.id] && undo[c.id].length) ? '' : ' disabled') + '>↶ Undo</button><button class="btn pri big" data-act="endround">Akhir ronde →</button></div></div>';
+    return h;
+  }
+  function checkBtn(act, on, label, sub) {
+    return '<button class="check" data-act="' + act + '" aria-pressed="' + (on ? 'true' : 'false') + '"><span class="box">' + (on ? '✓' : '') + '</span><span class="cl">' + label + '<small>' + sub + '</small></span></button>';
+  }
+
+  /* ===== Tampilan: skill ===== */
+  function usageOf(id) { return db.chars.filter(function (c) { return c.cards[1] === id || c.cards[2] === id || c.cards[3] === id; }).length; }
+  function skItem(k) {
+    var n = usageOf(k.id), eff = effectOf(k);
+    var badge = k.src === 'custom' ? 'Buatan sendiri' : (k.src === 'edit' ? 'Diedit' : 'Bawaan');
+    var asking = confirmDel === k.id;
+    return '<article class="gcard t' + k.t + '"><div class="row wrap"><h3 class="grow">' + esc(k.name) + '</h3><span class="chip' + (k.src === 'base' ? '' : ' warn') + '">' + badge + '</span></div>' +
+      '<dl><dt>Jangkauan</dt><dd>' + esc(k.range) + '</dd>' + (k.dmg !== '-' ? '<dt>Damage</dt><dd>' + esc(k.dmg) + '</dd>' : '') + (k.fx ? '<dt>Efek</dt><dd>' + esc(k.fx) + '</dd>' : '') +
+      '<dt>Biaya</dt><dd>' + k.cost + ' Energi</dd><dt>Penggunaan</dt><dd>' + esc(k.use) + '</dd>' + (eff !== 'none' ? '<dt>Mekanik</dt><dd>' + EFFLABEL[eff] + '</dd>' : '') + '</dl>' +
+      '<div class="sk-actions"><button class="btn sm" data-act="skedit" data-id="' + k.id + '">Ubah</button><button class="btn sm" data-act="skdup" data-id="' + k.id + '">Salin</button>' +
+      (k.src === 'edit' ? '<button class="btn sm ghost" data-act="skrevert" data-id="' + k.id + '">Kembalikan</button>' : '') +
+      (k.src === 'custom' ? '<button class="btn sm danger" data-act="skdel" data-id="' + k.id + '">' + (asking ? 'Yakin hapus?' : 'Hapus') + '</button>' : '') + '</div>' +
+      (n ? '<small class="hint">Dipakai ' + n + ' karakter' + (asking ? '. Karakter itu akan diganti ke kartu bawaan tier ini.' : '') + '</small>' : '') + '</article>';
+  }
+  function viewSkills() {
+    var h = '<header class="top"><h1>Skill<small>Kartu bawaan dan buatanmu</small></h1><button class="btn pri" data-act="sknew">+ Skill</button></header>' +
+      '<p class="muted" style="margin:0 0 12px">Ubah angka kartu bawaan setelah playtest, atau tambah skill baru. Perubahan langsung berlaku di pembuat karakter, mode main, dan panduan.</p><div class="stack">';
+    [1, 2, 3].forEach(function (t) {
+      h += '<section class="panel"><h2 class="sec"><span>' + esc(tierName(t)) + '</span></h2><div class="gcards" style="grid-template-columns:1fr">' +
+        CARDS.filter(function (k) { return k.t === t; }).map(skItem).join('') + '</div></section>';
+    });
+    return h + '</div>' + dockNav('skill');
+  }
+  function makeSkDraft(k) {
+    if (!k) return { srcId: 'new', isBase: false, name: '', t: 1, range: '', dmg: '', cost: 0, use: TIERDEF[1].use, fx: '', eff: 'none', bar: 6, hp: 10, en: 3 };
+    return { srcId: k.id, isBase: k.src !== 'custom', name: k.name, t: k.t, range: k.range, dmg: k.dmg, cost: k.cost, use: k.use, fx: k.fx, eff: effectOf(k), bar: k.bar != null ? k.bar : 6, hp: k.hp != null ? k.hp : 10, en: k.en != null ? k.en : 3 };
+  }
+  function skValid(d) { return String(d.name).trim().length > 0; }
+  function viewSkEdit() {
+    var d = skDraft, isNew = d.srcId === 'new';
+    var h = '<header class="top"><button class="iconbtn" data-act="skback" aria-label="Kembali ke daftar skill">←</button><h1>' + (isNew ? 'Skill baru' : 'Ubah skill') + '<small>' + esc(tierName(+d.t)) + '</small></h1></header><div class="stack">';
+    h += '<section class="panel"><h2 class="sec"><span>Kartu</span></h2><div class="stack" style="gap:10px">' +
+      '<label class="f">Nama kartu<input id="sk-name" data-sf="name" type="text" maxlength="40" value="' + esc(d.name) + '" placeholder="Contoh: Plasma Lance"></label>' +
+      '<label class="f">Tier<select id="sk-t" data-sf="t"' + (d.isBase ? ' disabled' : '') + '>' + [1, 2, 3].map(function (t) { return '<option value="' + t + '"' + (+d.t === t ? ' selected' : '') + '>' + esc(tierName(t)) + '</option>'; }).join('') + '</select></label>' +
+      (d.isBase ? '<small class="muted">Tier kartu bawaan tidak bisa diubah. Salin kartunya kalau mau memindahkan tier.</small>' : '') +
+      '<label class="f">Jangkauan<input id="sk-range" data-sf="range" type="text" maxlength="60" value="' + esc(d.range) + '" placeholder="Contoh: 4 petak (20 ft)"></label>' +
+      '<div class="calc"><label class="f">Damage<input id="sk-dmg" data-sf="dmg" type="text" maxlength="20" value="' + esc(d.dmg) + '" placeholder="2d6 atau -"></label>' +
+      '<label class="f">Biaya Energi<input id="sk-cost" data-sf="cost" type="number" inputmode="numeric" min="0" max="9" value="' + esc(d.cost) + '"></label></div>' +
+      '<label class="f">Penggunaan<input id="sk-use" data-sf="use" type="text" maxlength="60" value="' + esc(d.use) + '"></label>' +
+      '<label class="f">Efek tambahan (teks)<input id="sk-fx" data-sf="fx" type="text" maxlength="100" value="' + esc(d.fx) + '" placeholder="Contoh: Lawan terdorong 2 petak"></label>' +
+      '</div></section>';
+    h += '<section class="panel"><h2 class="sec"><span>Mekanik di mode main</span></h2><div class="stack" style="gap:10px">' +
+      '<label class="f">Efek yang dilacak otomatis<select id="sk-eff" data-sf="eff">' +
+      [['none', 'Tidak ada, hanya biaya Energi'], ['guard', 'Guard: DEF +4, tidak dua giliran berturut-turut'], ['barrier', 'Barrier: serap damage berikutnya'], ['recovery', 'Pemulihan: tambah HP dan Energi']].map(function (o) { return '<option value="' + o[0] + '"' + (d.eff === o[0] ? ' selected' : '') + '>' + o[1] + '</option>'; }).join('') + '</select></label>';
+    if (d.eff === 'barrier') h += '<label class="f">Damage yang diserap<input id="sk-bar" data-sf="bar" type="number" inputmode="numeric" min="1" max="99" value="' + esc(d.bar) + '"></label>';
+    if (d.eff === 'recovery') h += '<div class="calc"><label class="f">Pulihkan HP<input id="sk-hp" data-sf="hp" type="number" inputmode="numeric" min="0" max="99" value="' + esc(d.hp) + '"></label><label class="f">Pulihkan Energi<input id="sk-en" data-sf="en" type="number" inputmode="numeric" min="0" max="20" value="' + esc(d.en) + '"></label></div><small class="muted">Biaya dibayar dulu, baru Energi pulih. Energi harus tersisa minimal 1 setelah biaya.</small>';
+    h += '<small class="muted">Kartu Tier 3 otomatis hanya bisa dipakai sekali per game. Kartu dengan biaya 0 dan tanpa efek hanya dicatat di riwayat.</small></div></section></div>';
+    h += '<div class="dock"><div class="dock-in"><button class="btn" data-act="skback">Batal</button><button class="btn pri" data-act="sksave"' + (skValid(d) ? '' : ' disabled') + '>Simpan</button></div></div>';
+    return h;
+  }
+  function saveSkill() {
+    var d = skDraft; if (!d || !skValid(d)) return;
+    var s2 = sanitizeSkill({ t: d.t, name: String(d.name).trim(), range: String(d.range).trim(), dmg: String(d.dmg).trim(), cost: d.cost, use: String(d.use).trim(), fx: String(d.fx).trim(), kind: kindFor(d.eff, +d.t), bar: d.bar, hp: d.hp, en: d.en }, +d.t);
+    if (d.srcId === 'new') { s2.id = 'x' + uid(); skillStore.custom.push(s2); }
+    else if (d.isBase) { skillStore.over[d.srcId] = s2; }
+    else {
+      for (var i = 0; i < skillStore.custom.length; i++) if (skillStore.custom[i].id === d.srcId) { s2.id = d.srcId; skillStore.custom[i] = s2; break; }
+    }
+    skDraft = null; rebuildCards(); persistSkills(); repairChars(); toast('Skill disimpan.'); go('skill');
+  }
+
+  /* ===== Tampilan: panduan ===== */
+  var RULES = [
+    { t: 'Ringkasan satu halaman', b: '<p><b>Persiapan:</b> 12 poin ke HP, ATK, DEF, MOV. Pilih 3 kartu rahasia (Tier 1, 2, 3). Energi mulai di 20.</p><p><b>Satu giliran:</b> gerak sampai MOV petak (diagonal = 1) dan satu aksi: Serangan Dasar (d4), Lari, atau kartu skill.</p><p><b>Serangan:</b> d20 + ATK harus sama atau lebih besar dari DEF lawan. Nat 20 = otomatis kena, damage x2. Nat 1 = meleset, Energi −1.</p><p><b>Energi:</b> akhir ronde −1. Tier 1 = 0, Tier 2 = −3, Tier 3 = −5 (sekali per game). Energi 5 atau kurang = DEF −2. Skill tidak boleh membuat Energi jatuh ke 0.</p><p><b>Menang:</b> HP lawan 0 atau Energi lawan 0. Bersamaan: sisa HP terbanyak, lalu d20.</p>' },
+    { t: 'Persiapan dan build', b: '<ul><li>Papan 15 x 15 atau 15 x 10 petak, 1 petak = 5 ft. Taruh 3 sampai 5 bangunan di area tengah.</li><li>Tiap pemain membagi 12 poin: HP (1 poin = +3, maks +12), ATK (1 poin = +1, maks +4), DEF (2 poin = +1, maks +3), MOV (2 poin = +1 petak, maks +2). Semua poin harus terpakai.</li><li>Pilih 1 kartu dari tiap tier, rahasia, lalu buka bersamaan. Setelah dibuka tidak boleh diganti.</li><li>Figur mulai di kolom 2 dan kolom 14 pada baris tengah, jarak 12 petak.</li><li>Kedua pemain lempar d20. Tertinggi menjadi Pemain A dan jalan lebih dulu di ronde 1.</li></ul>' },
+    { t: 'Urutan giliran', b: '<ul><li>Tiap giliran: gerak sampai MOV petak dan satu aksi, urutan bebas. Boleh dilewatkan, tidak bisa disimpan.</li><li>Aksi: Serangan Dasar, Lari, atau salah satu dari tiga kartu skill.</li><li>Setelah semua figur bergiliran, ronde berakhir: Energi semua figur −1, cek yang tumbang, lalu urutan ditukar.</li><li>Ronde 1 dimulai Pemain A, ronde 2 Pemain B, dan seterusnya.</li></ul>' },
+    { t: 'Gerak dan jarak', b: '<ul><li>Gerak ke segala arah. Diagonal dihitung 1 petak.</li><li>Gerak boleh dibagi sebelum dan sesudah aksi.</li><li>Tidak boleh masuk petak figur lain atau bangunan. Tidak ada serangan peluang.</li><li>Dua figur di petak bersebelahan (termasuk diagonal) berjarak 1 petak dan disebut berhadapan. Serangan dekat hanya saat berhadapan.</li><li>Serangan jarak jauh butuh garis pandang: garis lurus dari tengah petakmu ke tengah petak target. Bangunan menghalangi, figur lain tidak.</li></ul>' },
+    { t: 'Serangan dan combat', b: '<ul><li>Pilih aksi dan target dalam jangkauan, bayar biaya Energi, lempar d20 + ATK.</li><li>Kena kalau hasilnya sama atau lebih besar dari DEF target (termasuk Guard dan timer berkedip).</li><li>Kalau kena, lempar damage kartu. Barrier menyerap damage lebih dulu. Lalu terapkan dorongan kalau ada.</li><li><b>Nat 20:</b> otomatis kena dan damage x2. <b>Nat 1:</b> otomatis meleset dan Energi −1. Keduanya berlaku sebelum bonus apa pun.</li><li>Guard, Barrier, dan Recovery tidak memakai d20.</li><li>Shockwave: satu d20 terpisah per lawan, damage dilempar sekali untuk semuanya.</li></ul>' },
+    { t: 'Energi dan Color Timer', b: '<ul><li>Energi awal 20 (mode tim 15). Akhir tiap ronde −1 untuk semua figur.</li><li>Tier 1 gratis. Tier 2 −3. Tier 3 −5 dan hanya sekali per game. Recovery: bayar 5, terima +3.</li><li>Skill tidak boleh membuat Energimu jatuh ke 0. Tier 2 butuh Energi minimal 4, Tier 3 minimal 6.</li><li>Energi 5 atau kurang: timer berkedip, DEF −2 sampai Energi kembali di atas 5.</li><li>Energi menyentuh 0: tumbang dan kalah. Energi maksimum 20.</li></ul>' },
+    { t: 'Status', b: '<ul><li><b>Guard:</b> DEF +4 sampai awal giliranmu berikutnya. Tidak boleh dua giliran berturut-turut.</li><li><b>Barrier:</b> serap 6 damage berikutnya. Hanya satu Barrier aktif. Sisa damage baru mengurangi HP.</li><li><b>Timer berkedip:</b> DEF −2 selama Energi 5 atau kurang.</li><li>Bonus dan penalti DEF boleh bertumpuk.</li></ul>' },
+    { t: 'Dorongan dan bangunan', b: '<ul><li>Dorong: target didorong lurus menjauh dari penyerang sebanyak petak yang tertulis.</li><li>Dorongan berhenti sebelum figur lain atau tepi papan.</li><li>Kalau berhenti karena menabrak bangunan, target menerima 2 damage tambahan dan bangunan tetap berdiri.</li></ul>' },
+    { t: 'Medan', b: '<ul><li><b>Halangan</b> (gedung, kontainer, batu): memblokir gerak dan garis pandang.</li><li><b>High ground</b> (jalan layang, plato): naik 2 gerak per petak, turun 1 gerak per petak. Figur di atas mendapat DEF +1 terhadap serangan jarak jauh. Tidak memblokir garis pandang.</li><li><b>Biasa</b> (taman, mobil, puing ringan): boleh dilewati, tanpa efek.</li></ul>' },
+    { t: 'Kondisi menang', b: '<ul><li>Lawan tumbang kalau HP-nya 0 atau Energinya 0, mana saja yang lebih dulu.</li><li>Keduanya tumbang bersamaan: sisa HP lebih banyak menang. Sama: kedua pemain lempar d20, tertinggi menang.</li><li>Dalam satu serangan, damage diselesaikan dulu baru efek Energi seperti Nat 1.</li></ul>' },
+    { t: 'Mode tim (2v2 dan 3v3)', b: '<p>Varian ini belum diuji.</p><ul><li>Tiap figur punya sheet sendiri dengan 10 poin dan HP dasar 12.</li><li>Tiap figur mulai dengan Energi 15.</li><li>Tim bergantian satu figur sekali (A1, B1, A2, B2). Energi turun 1 setelah semua figur yang berdiri bergiliran.</li><li>Menang kalau semua figur lawan tumbang. Penyerang bebas memilih lawan dalam jangkauan.</li></ul>' }
+  ];
+  var WEAPONS = [
+    ['Tinju dan cakar', 'Serangan Dasar', '1 petak (5 ft)', 'd4', '0', 'Ya'],
+    ['Pedang', 'Pukulan', '1 petak (5 ft)', 'd8', '0', 'Ya'],
+    ['Kapak', 'Heavy Strike', '1 petak (5 ft)', '2d8', '3', 'Selama Energi cukup'],
+    ['Tombak', 'Tusukan Tombak', '2 petak (10 ft)', 'd6, ATK +2', '0', 'Ya'],
+    ['Senapan', 'Tembakan Cepat', '6 petak (30 ft)', 'd6', '0', 'Ya'],
+    ['Minigun', 'Gatling Burst', '5 petak (25 ft)', '3d4', '3', 'Selama Energi cukup'],
+    ['Meriam dan roket bahu', 'Beam', '8 petak (40 ft)', '2d6', '3', 'Selama Energi cukup'],
+    ['Sayap bilah berputar', 'Shockwave', 'Semua lawan dalam 2 petak', 'd8, dorong 2', '3', 'Selama Energi cukup'],
+    ['Meriam pamungkas', 'Ultimate Beam', '10 petak (50 ft)', '3d8', '5', 'Sekali per game'],
+    ['Serangan pamungkas jarak dekat', 'Final Strike', '1 petak (5 ft)', '2d10, dorong 3', '5', 'Sekali per game']
+  ];
+  var ROBOTNAMES = 'Pukulan = Tebasan atau Hantaman · Tembakan Cepat = Tembakan Senapan · Beam = Cannon Shot · Heavy Strike = Axe Smash · Shockwave = Spin Slash atau Rocket Barrage · Barrier = Shield Wing · Ultimate Beam = Full Barrage · Recovery = Emergency Repair';
+
+  function plain(html) { return html.replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ').toLowerCase(); }
+  function hitPct(atk, def) { return Math.max(5, Math.min(95, (21 - (def - atk)) * 5)); }
+
+  function viewGuide() {
+    var tabs = [['kartu', 'Kartu'], ['aturan', 'Aturan'], ['senjata', 'Senjata'], ['peluang', 'Peluang kena']];
+    var h = '<header class="top"><h1>Panduan<small>Kartu, aturan, dan kalkulator</small></h1></header>';
+    h += '<div class="tabs" role="tablist">' + tabs.map(function (t) { return '<button class="btn sm" role="tab" data-act="gtab" data-v="' + t[0] + '" aria-selected="' + (guide.tab === t[0]) + '">' + t[1] + '</button>'; }).join('') + '</div>';
+    h += '<div id="gsearchbox" style="margin-bottom:12px"><label class="f">Cari<input id="gq" type="text" value="' + esc(guide.q) + '" placeholder="Cari kartu atau aturan"></label></div>';
+
+    h += '<div data-pane="kartu"' + (guide.tab === 'kartu' ? '' : ' hidden') + '><div class="chips" style="margin-bottom:12px">' +
+      [['all', 'Semua'], ['1', 'Tier 1'], ['2', 'Tier 2'], ['3', 'Tier 3']].map(function (x) { return '<button class="chip" data-act="gtier" data-v="' + x[0] + '" aria-pressed="' + (guide.tier === x[0]) + '">' + x[1] + '</button>'; }).join('') +
+      '</div><div class="gcards">' + CARDS.map(function (k) {
+        var s = (k.name + ' ' + k.range + ' ' + k.dmg + ' ' + k.fx + ' ' + k.use + ' tier ' + k.t).toLowerCase();
+        return '<article class="gcard t' + k.t + '" data-s="' + esc(s) + '" data-t="' + k.t + '"><h3>' + esc(k.name) + '</h3><span class="chip tier' + k.t + '" style="justify-self:start">Tier ' + k.t + '</span>' + (k.src !== 'base' ? '<span class="chip warn" style="justify-self:start">' + (k.src === 'custom' ? 'Buatan sendiri' : 'Diedit') + '</span>' : '') + '<dl><dt>Jangkauan</dt><dd>' + esc(k.range) + '</dd>' +
+          (k.dmg !== '-' ? '<dt>Damage</dt><dd>' + esc(k.dmg) + '</dd>' : '') + (k.fx ? '<dt>Efek</dt><dd>' + esc(k.fx) + '</dd>' : '') + '<dt>Biaya Energi</dt><dd>' + k.cost + '</dd><dt>Penggunaan</dt><dd>' + esc(k.use) + '</dd></dl></article>';
+      }).join('') + '</div></div>';
+
+    h += '<div data-pane="aturan"' + (guide.tab === 'aturan' ? '' : ' hidden') + '>' + RULES.map(function (r) {
+      return '<details class="rule" data-s="' + esc(r.t.toLowerCase() + ' ' + plain(r.b)) + '"><summary>' + esc(r.t) + '</summary><div class="rb">' + r.b + '</div></details>';
+    }).join('') + '</div>';
+
+    h += '<div data-pane="senjata"' + (guide.tab === 'senjata' ? '' : ' hidden') + '><section class="panel"><p class="muted" style="margin-top:0">Jangkauan ditentukan oleh kartu, bukan oleh figur. Senjata hanya menentukan nama jurusnya. Makin dekat jangkauannya, makin besar damage per Energi.</p><div class="tw"><table><thead><tr><th>Senjata</th><th>Kartu</th><th>Jangkauan</th><th>Damage</th><th>Energi</th><th>Diulang?</th></tr></thead><tbody>' +
+      WEAPONS.map(function (w) { return '<tr data-s="' + esc(w.join(' ').toLowerCase()) + '"><td>' + w.map(esc).join('</td><td>') + '</td></tr>'; }).join('') +
+      '</tbody></table></div><h3 style="margin:16px 0 6px;font-size:1.1rem">Nama jurus bertema robot</h3><p style="margin:0">' + esc(ROBOTNAMES) + '</p></section></div>';
+
+    var rows = '';
+    for (var a = 0; a <= 4; a++) {
+      rows += '<tr><th>ATK +' + a + '</th>';
+      for (var d = 10; d <= 13; d++) rows += '<td>' + hitPct(a, d) + '%</td>';
+      rows += '</tr>';
+    }
+    h += '<div data-pane="peluang"' + (guide.tab === 'peluang' ? '' : ' hidden') + '><section class="panel"><h2 class="sec"><span>Kalkulator</span></h2><div class="calc"><label class="f">ATK penyerang<input id="ca" type="number" inputmode="numeric" value="4"></label><label class="f">DEF target (efektif)<input id="cd" type="number" inputmode="numeric" value="12"></label></div><div class="result" id="cres" aria-live="polite">65%</div><p class="muted" style="text-align:center;margin:0">peluang kena. Nat 20 selalu kena, nat 1 selalu meleset.</p></section>' +
+      '<section class="panel" style="margin-top:14px"><h2 class="sec"><span>Tabel peluang</span></h2><div class="tw"><table class="num"><thead><tr><th></th><th>DEF 10</th><th>DEF 11</th><th>DEF 12</th><th>DEF 13</th></tr></thead><tbody>' + rows + '</tbody></table></div><p class="muted" style="margin-bottom:0">Guard (+4) dan timer berkedip (−2) menggeser DEF. Contoh: Tank DEF 13 dengan Guard menjadi DEF 17.</p></section></div>';
+    h += dockNav('panduan');
+    return h;
+  }
+  function applyFilter() {
+    var q = guide.q.trim().toLowerCase();
+    var els = document.querySelectorAll('[data-s]');
+    for (var i = 0; i < els.length; i++) {
+      var el = els[i];
+      var okQ = !q || el.getAttribute('data-s').indexOf(q) !== -1;
+      var tt = el.getAttribute('data-t');
+      var okT = !tt || guide.tier === 'all' || tt === guide.tier;
+      el.hidden = !(okQ && okT);
+      if (el.tagName === 'DETAILS' && q) el.open = okQ;
+    }
+  }
+  function updateCalc() {
+    var a = document.getElementById('ca'), d = document.getElementById('cd'), r = document.getElementById('cres');
+    if (!a || !d || !r) return;
+    var av = parseInt(a.value, 10), dv = parseInt(d.value, 10);
+    r.textContent = (isNaN(av) || isNaN(dv)) ? '-' : hitPct(av, dv) + '%';
+  }
+
+  /* ===== Aksi bermain ===== */
+  function mut(c, fn) {
+    var st = (undo[c.id] = undo[c.id] || []);
+    st.push(JSON.stringify(c.play)); if (st.length > 30) st.shift();
+    var msg = fn(c.play, statsOf(c));
+    if (msg) { c.play.log.push({ r: c.play.round, t: msg }); if (c.play.log.length > 40) c.play.log.shift(); }
+    persist(); render();
+  }
+  function readAmount() {
+    var n = parseInt(dmgVal, 10);
+    if (isNaN(n) || n <= 0) { toast('Isi jumlahnya dulu di kotak angka.', true); return 0; }
+    return Math.min(n, 999);
+  }
+  function useSkill(c, t) {
+    var p = c.play, k = cardById(c.cards[t]), name = c.moves[t] || k.name, cost = k.cost || 0;
+    if (k.kind === 'guard') {
+      if (p.guardCd > 0) { mut(c, function (q) { q.guardCd = 0; q.guard = false; return name + ': disiapkan lagi'; }); return; }
+      if (cost > 0 && p.energy - cost < 1) { toast('Energi tidak cukup. Skill tidak boleh membuat Energi jatuh ke 0 (butuh minimal ' + (cost + 1) + ').', true); return; }
+      mut(c, function (q) { q.energy = Math.max(0, q.energy - cost); q.guardCd = 2; q.guard = true; return name + ' dipakai (DEF +4)' + (cost ? ', Energi −' + cost : ''); });
+      toast('Guard aktif. Tidak bisa dipakai di giliran berikutnya.'); return;
+    }
+    if (t === 3 && p.used3) { mut(c, function (q) { q.used3 = false; return name + ': disiapkan lagi (Energi tidak dikembalikan)'; }); toast('Kartu siap lagi. Energi tidak dikembalikan, pakai + kalau perlu.'); return; }
+    var special = k.kind === 'barrier' || k.kind === 'recovery';
+    if (k.kind === 'barrier' && p.barrier) { toast('Barrier masih aktif. Hanya satu Barrier boleh aktif.', true); return; }
+    if (!special && cost === 0 && t !== 3) { mut(c, function () { return name + ' dipakai'; }); toast(name + ' dicatat. Gratis dan bebas diulang.'); return; }
+    if (cost > 0 && p.energy - cost < 1) { toast('Energi tidak cukup. Skill tidak boleh membuat Energi jatuh ke 0 (butuh minimal ' + (cost + 1) + ').', true); return; }
+    var barMax = k.bar || 6, healHp = k.hp != null ? k.hp : 10, healEn = k.en != null ? k.en : 3;
+    mut(c, function (q, s) {
+      q.energy = Math.max(0, q.energy - cost);
+      var msg = name + ' dipakai' + (cost ? ': Energi −' + cost : '');
+      if (k.kind === 'barrier') { q.barrier = true; q.barrierMax = barMax; q.barrierLeft = barMax; msg += ', Barrier ' + barMax; }
+      if (k.kind === 'recovery') { var before = q.hp; q.hp = Math.min(s.hp, q.hp + healHp); q.energy = Math.min(20, q.energy + healEn); msg += ', HP +' + (q.hp - before) + ', Energi +' + healEn; }
+      if (t === 3) q.used3 = true;
+      return msg;
+    });
+    toast(name + (cost ? ': Energi −' + cost : ' dipakai') + (k.kind === 'recovery' ? ', HP +' + healHp + ', Energi +' + healEn : '') + (k.kind === 'barrier' ? ', Barrier ' + barMax : ''));
+  }
+
+  function handleAct(act, el) {
+    var id = el.getAttribute('data-id');
+    var c;
+    switch (act) {
+      case 'new': go('buat'); return;
+      case 'back': go('daftar'); return;
+      case 'play': go('main-' + id); return;
+      case 'edit': go('ubah-' + id); return;
+      case 'mkpreset': var i = +el.getAttribute('data-i'); db.chars.push(seedChar(PRESETS[i].name, i)); db.chars[db.chars.length - 1].note = ''; persist(); render(); return;
+      case 'dup': c = byId(id); if (!c) return; var cp = sanitizeChar(JSON.parse(JSON.stringify(c))); cp.id = uid(); cp.name = (c.name + ' (salinan)').slice(0, 40); cp.play = newPlay(cp); db.chars.splice(db.chars.indexOf(c) + 1, 0, cp); persist(); render(); toast('Karakter disalin.'); return;
+      case 'up': case 'down': c = byId(id); if (!c) return; var ix = db.chars.indexOf(c), j = act === 'up' ? ix - 1 : ix + 1; if (j < 0 || j >= db.chars.length) return; db.chars.splice(ix, 1); db.chars.splice(j, 0, c); persist(); render(); return;
+      case 'del': if (confirmDel === id) { db.chars = db.chars.filter(function (x) { return x.id !== id; }); delete undo[id]; confirmDel = null; persist(); render(); toast('Karakter dihapus.'); } else askConfirm('del', id); return;
+      case 'export':
+        var code = JSON.stringify({ v: 2, chars: db.chars, skills: skillStore });
+        var done = function () { toast('Kode cadangan disalin.'); };
+        var fail = function () { var ta = document.getElementById('imp'); if (ta) { ta.value = code; ta.focus(); ta.select(); } toast('Salin otomatis gagal. Kode ditaruh di kotak, salin manual.', true); };
+        try { navigator.clipboard.writeText(code).then(done, fail); } catch (e) { fail(); }
+        return;
+      case 'import':
+        var ta2 = document.getElementById('imp'); var txt = ta2 ? ta2.value.trim() : '';
+        if (!txt) { toast('Tempel kode cadangan dulu.', true); return; }
+        try {
+          var parsed = JSON.parse(txt); var arr = Array.isArray(parsed) ? parsed : (parsed && Array.isArray(parsed.chars) ? parsed.chars : null); if (!arr) throw new Error('x');
+          if (parsed && !Array.isArray(parsed) && parsed.skills) mergeSkills(parsed.skills);
+          var n = 0;
+          arr.forEach(function (o) { var ch = sanitizeChar(o); if (!ch) return; if (byId(ch.id)) ch.id = uid(); db.chars.push(ch); n++; });
+          persist(); render(); toast(n + ' karakter ditambahkan.');
+        } catch (e) { toast('Kode tidak dikenali.', true); }
+        return;
+      /* pembuat karakter */
+      case 'preset': var pr = PRESETS[+el.getAttribute('data-i')]; draft.lv = JSON.parse(JSON.stringify(pr.lv)); draft.cards = { 1: pr.cards[1], 2: pr.cards[2], 3: pr.cards[3] }; if (!draft.name.trim()) draft.name = pr.name; render(); return;
+      case 'lv': var k = el.getAttribute('data-k'), dd = +el.getAttribute('data-d'); var per = (k === 'def' || k === 'mov') ? 2 : 1; var nl = draft.lv[k] + dd;
+        if (nl < 0 || nl > MAXLV[k]) return; if (dd > 0 && budgetOf(draft) - costOf(draft.lv) < per) return; draft.lv[k] = nl; render(); return;
+      case 'rmphoto': draft.photo = ''; render(); return;
+      case 'save': saveDraft(); return;
+      /* bermain */
+      case 'dmg': c = byId(currentPlayId()); if (!c) return; var n1 = readAmount(); if (!n1) return; dmgVal = '';
+        mut(c, function (p) {
+          var rest = n1, note = '';
+          if (p.barrier) { var ab = Math.min(rest, p.barrierLeft); p.barrierLeft -= ab; rest -= ab; note = ' (Barrier serap ' + ab + ')'; if (p.barrierLeft <= 0) { p.barrier = false; p.barrierLeft = 0; } }
+          p.hp = Math.max(0, p.hp - rest);
+          return 'Damage ' + n1 + note + ': HP −' + rest;
+        }); return;
+      case 'heal': c = byId(currentPlayId()); if (!c) return; var n2 = readAmount(); if (!n2) return; dmgVal = '';
+        mut(c, function (p, s) { var b = p.hp; p.hp = Math.min(s.hp, p.hp + n2); return 'Heal ' + n2 + ': HP +' + (p.hp - b); }); return;
+      case 'enplus': c = byId(currentPlayId()); if (!c) return; if (c.play.energy >= 20) { toast('Energi sudah maksimum (20).', true); return; } mut(c, function (p) { p.energy += 1; return 'Energi +1'; }); return;
+      case 'enminus': c = byId(currentPlayId()); if (!c) return; if (c.play.energy <= 0) return; mut(c, function (p) { p.energy -= 1; return 'Energi −1'; }); return;
+      case 'nat1': c = byId(currentPlayId()); if (!c) return; mut(c, function (p) { p.energy = Math.max(0, p.energy - 1); return 'Nat 1: Energi −1'; }); return;
+      case 'skill': c = byId(currentPlayId()); if (!c) return; useSkill(c, +el.getAttribute('data-t')); return;
+      case 'basic': c = byId(currentPlayId()); if (!c) return; mut(c, function () { return 'Serangan Dasar (d4)'; }); return;
+      case 'run': c = byId(currentPlayId()); if (!c) return; mut(c, function () { return 'Lari'; }); return;
+      case 'tg-guard': c = byId(currentPlayId()); if (!c) return; mut(c, function (p) { p.guard = !p.guard; return 'Guard ' + (p.guard ? 'aktif' : 'lepas'); }); return;
+      case 'tg-barrier': c = byId(currentPlayId()); if (!c) return; mut(c, function (p) { p.barrier = !p.barrier; p.barrierLeft = p.barrier ? p.barrierMax : 0; return 'Barrier ' + (p.barrier ? 'aktif (' + p.barrierMax + ')' : 'lepas'); }); return;
+      case 'tg-high': c = byId(currentPlayId()); if (!c) return; mut(c, function (p) { p.high = !p.high; return 'High ground ' + (p.high ? 'naik' : 'turun'); }); return;
+      case 'endround': c = byId(currentPlayId()); if (!c) return; mut(c, function (p) { var r = p.round; p.round += 1; p.energy = Math.max(0, p.energy - 1); p.guardCd = Math.max(0, p.guardCd - 1); return 'Akhir ronde ' + r + ': Energi −1'; });
+        if (c.play.energy <= 0) toast('Color Timer habis. Karakter tumbang.', true); else toast('Ronde ' + c.play.round + ' dimulai. Energi −1.'); return;
+      case 'undo': c = byId(currentPlayId()); if (!c) return; var st = undo[c.id]; if (!st || !st.length) return; c.play = JSON.parse(st.pop()); persist(); render(); toast('Aksi terakhir dibatalkan.'); return;
+      case 'reset': c = byId(currentPlayId()); if (!c) return; if (confirmReset === c.id) { confirmReset = null; mut(c, function () { var fresh = newPlay(c); c.play = fresh; return null; }); toast('Game di-reset.'); } else askConfirm('reset', c.id); return;
+      /* skill */
+      case 'sknew': go('skill-baru'); return;
+      case 'skedit': go('skill-ubah-' + id); return;
+      case 'skback': go('skill'); return;
+      case 'skdup': var src = cardById(id); if (!src) return; var cs = sanitizeSkill(src, src.t); cs.id = 'x' + uid(); cs.name = (src.name + ' (salinan)').slice(0, 40); skillStore.custom.push(cs); rebuildCards(); persistSkills(); render(); toast('Skill disalin. Ubah untuk menyesuaikan.'); return;
+      case 'skrevert': delete skillStore.over[id]; rebuildCards(); persistSkills(); render(); toast('Skill dikembalikan ke bawaan.'); return;
+      case 'skdel': if (confirmDel === id) { skillStore.custom = skillStore.custom.filter(function (x) { return x.id !== id; }); confirmDel = null; rebuildCards(); persistSkills(); repairChars(); render(); toast('Skill dihapus.'); } else askConfirm('del', id); return;
+      case 'sksave': saveSkill(); return;
+      /* panduan */
+      case 'gtab': guide.tab = el.getAttribute('data-v'); render(); return;
+      case 'gtier': guide.tier = el.getAttribute('data-v'); render(); return;
+    }
+  }
+  function currentPlayId() { var h = (location.hash || '').slice(1); return h.indexOf('main-') === 0 ? h.slice(5) : ''; }
+
+  function saveDraft() {
+    var d = draft; if (!d || !draftValid(d)) return;
+    var payload = { name: d.name.trim(), player: d.player.trim(), note: d.note, mode: d.mode, lv: d.lv, cards: d.cards, moves: d.moves, photo: d.photo };
+    if (d.srcId === 'new') {
+      payload.id = uid(); db.chars.push(sanitizeChar(payload));
+    } else {
+      var c = byId(d.srcId); if (!c) return;
+      var changed = JSON.stringify(c.lv) !== JSON.stringify(d.lv) || c.mode !== d.mode;
+      var keepPlay = c.play;
+      var fresh = sanitizeChar(Object.assign({}, payload, { id: c.id, play: changed ? undefined : keepPlay }));
+      db.chars[db.chars.indexOf(c)] = fresh;
+      delete undo[c.id];
+    }
+    persist(); draft = null; toast('Karakter disimpan.'); go('daftar');
+  }
+
+  /* ===== Router dan render ===== */
+  function render() {
+    var h = (location.hash || '').slice(1) || 'daftar';
+    var html = '', playing = false, editing = false, skEditing = false;
+    if (h === 'buat') { if (!draft || draft.srcId !== 'new') draft = makeDraft(null); editing = true; html = viewEdit(); }
+    else if (h.indexOf('ubah-') === 0) {
+      var ce = byId(h.slice(5)); if (!ce) { location.hash = 'daftar'; return; }
+      if (!draft || draft.srcId !== ce.id) draft = makeDraft(ce); editing = true; html = viewEdit();
+    } else if (h.indexOf('main-') === 0) {
+      var cp = byId(h.slice(5)); if (!cp) { location.hash = 'daftar'; return; }
+      playing = true; html = viewPlay(cp);
+    } else if (h === 'skill') { html = viewSkills(); }
+    else if (h === 'skill-baru') { if (!skDraft || skDraft.srcId !== 'new') skDraft = makeSkDraft(null); skEditing = true; html = viewSkEdit(); }
+    else if (h.indexOf('skill-ubah-') === 0) {
+      var ks = cardById(h.slice(11)); if (!ks) { location.hash = 'skill'; return; }
+      if (!skDraft || skDraft.srcId !== ks.id) skDraft = makeSkDraft(ks); skEditing = true; html = viewSkEdit();
+    } else if (h === 'panduan') { html = viewGuide(); }
+    else { html = viewList(); h = 'daftar'; }
+    if (!editing) draft = null;
+    if (!skEditing) skDraft = null;
+    app.innerHTML = html;
+    if (lastRoute !== h) { window.scrollTo(0, 0); lastRoute = h; }
+    if (playing) { var inp = document.getElementById('dmg'); if (inp) inp.value = dmgVal; keepAwake(true); } else keepAwake(false);
+    if (h === 'panduan') { applyFilter(); updateCalc(); }
+  }
+  function keepAwake(on) {
+    try {
+      if (on && !wake && navigator.wakeLock) { wake = 'pending'; navigator.wakeLock.request('screen').then(function (l) { wake = l; l.addEventListener('release', function () { wake = null; }); }, function () { wake = null; }); }
+      if (!on && wake && wake !== 'pending') { wake.release(); wake = null; }
+    } catch (e) { wake = null; }
+  }
+
+  document.addEventListener('visibilitychange', function () { if (document.visibilityState === 'visible' && currentPlayId() && !wake) keepAwake(true); });
+  document.addEventListener('click', function (e) {
+    var el = e.target.closest ? e.target.closest('[data-act]') : null;
+    if (!el || el.disabled) return;
+    handleAct(el.getAttribute('data-act'), el);
+  });
+  document.addEventListener('input', function (e) {
+    var t = e.target;
+    if (t.id === 'dmg') { dmgVal = t.value; return; }
+    if (t.id === 'gq') { guide.q = t.value; applyFilter(); return; }
+    if (t.id === 'ca' || t.id === 'cd') { updateCalc(); return; }
+    var sf = t.getAttribute && t.getAttribute('data-sf');
+    if (sf && skDraft) {
+      skDraft[sf] = t.value;
+      var ssv = document.querySelector('[data-act=sksave]'); if (ssv) ssv.disabled = !skValid(skDraft);
+      return;
+    }
+    var f = t.getAttribute && t.getAttribute('data-f');
+    if (!f || !draft) return;
+    if (f === 'name' || f === 'player' || f === 'note') { draft[f] = t.value; var sv = document.querySelector('[data-act=save]'); if (sv) sv.disabled = !draftValid(draft); }
+    else if (f.indexOf('mv') === 0) draft.moves[f.slice(2)] = t.value;
+  });
+  document.addEventListener('change', function (e) {
+    var t = e.target;
+    if (t.id === 'photo' && t.files && t.files[0] && draft) {
+      var fr = new FileReader();
+      fr.onload = function () {
+        var im = new Image();
+        im.onload = function () {
+          var S = 192, cv = document.createElement('canvas'); cv.width = cv.height = S;
+          var cx = cv.getContext('2d'), m = Math.min(im.width, im.height);
+          cx.drawImage(im, (im.width - m) / 2, (im.height - m) / 2, m, m, 0, 0, S, S);
+          if (draft) { draft.photo = cv.toDataURL('image/jpeg', 0.8); render(); }
+        };
+        im.onerror = function () { toast('Foto tidak bisa dibaca.', true); };
+        im.src = fr.result;
+      };
+      fr.readAsDataURL(t.files[0]);
+      return;
+    }
+    var sf2 = t.getAttribute && t.getAttribute('data-sf');
+    if (sf2 && skDraft && (sf2 === 't' || sf2 === 'eff')) {
+      if (sf2 === 't') {
+        var ot = skDraft.t, nt = +t.value;
+        if (String(skDraft.use) === TIERDEF[ot].use) skDraft.use = TIERDEF[nt].use;
+        if (+skDraft.cost === TIERDEF[ot].cost) skDraft.cost = TIERDEF[nt].cost;
+        skDraft.t = nt;
+      } else skDraft.eff = t.value;
+      render(); return;
+    }
+    var f = t.getAttribute && t.getAttribute('data-f');
+    if (!f || !draft) return;
+    if (f === 'mode') { draft.mode = t.value === 'team' ? 'team' : 'std'; render(); }
+    else if (f.indexOf('card') === 0) { draft.cards[f.slice(4)] = t.value; render(); }
+  });
+  window.addEventListener('hashchange', render);
+
+  loadSkills();
+  load();
+  render();
 })();
 </script>
-</body>
-</html>
+
+</body></html>
