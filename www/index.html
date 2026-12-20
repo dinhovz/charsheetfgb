@@ -1,0 +1,266 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#1B2330">
+<title>Blokees Battle Sheet</title>
+<style>
+:root{
+  --bg:#E9ECF1; --card:#FFFFFF; --ink:#1B2330; --mute:#5C6677; --line:#CDD3DD;
+  --hp:#D8322B; --atk:#F2B705; --def:#2F5BFF; --mov:#1E9E6A; --bar:#1B2330;
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;height:100%}
+body{background:var(--bg);color:var(--ink);font-family:system-ui,"Roboto",sans-serif;display:flex;flex-direction:column;
+  padding-top:env(safe-area-inset-top,0px)}
+header{padding:14px 18px 8px}
+h1{margin:0;font-size:20px;font-weight:800;letter-spacing:-.01em}
+main{flex:1;overflow-y:auto;padding:8px 14px 90px}
+section{display:none}section.on{display:block}
+.card{background:var(--card);border:2px solid var(--ink);border-radius:6px;padding:12px;margin:0 0 12px;cursor:pointer}
+.card:active{transform:translateY(1px)}
+.top{display:flex;gap:10px;align-items:center;margin-bottom:10px}
+.ini{width:40px;height:40px;background:var(--ink);color:#fff;border-radius:4px;display:grid;place-items:center;font-weight:800;font-size:20px}
+.top h2{margin:0;font-size:17px}
+.top small{color:var(--mute)}
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}
+.st{border-radius:4px;padding:6px 0;text-align:center;color:#fff}
+.st b{display:block;font-size:22px;line-height:1.1}
+.st span{font-size:11px;font-weight:700}
+.st.hp{background:var(--hp)}.st.atk{background:var(--atk);color:var(--ink)}
+.st.def{background:var(--def)}.st.mov{background:var(--mov)}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
+.chip{border:1.5px solid var(--ink);border-radius:20px;padding:3px 10px;font-size:13px}
+.chip:nth-child(3){background:var(--ink);color:#fff}
+.empty{color:var(--mute);text-align:center;padding:30px 10px}
+.fab{position:fixed;right:16px;bottom:calc(76px + env(safe-area-inset-bottom,0px));background:var(--ink);color:#fff;border:0;border-radius:28px;
+  padding:14px 20px;font-size:15px;font-weight:700}
+nav{position:fixed;left:0;right:0;bottom:0;display:flex;background:var(--bar);padding-bottom:env(safe-area-inset-bottom,0px)}
+nav button{flex:1;background:none;border:0;color:#9AA5B8;padding:16px 0;font-size:15px;font-weight:700}
+nav button.on{color:#fff;box-shadow:inset 0 -4px 0 var(--atk)}
+.skill{display:flex;gap:10px;align-items:baseline}
+.skill h2{margin:0;font-size:16px}.skill p{margin:4px 0 0;color:var(--mute);font-size:14px}
+.box{background:var(--card);border:2px solid var(--ink);border-radius:6px;padding:14px;margin-bottom:12px}
+.box h3{margin:0 0 6px;font-size:16px}.box p,.box li{font-size:14.5px;line-height:1.5;margin:4px 0}
+.box ul{padding-left:20px;margin:6px 0}
+textarea,input,select{width:100%;font:inherit;padding:10px;border:2px solid var(--ink);border-radius:4px;background:#fff;color:var(--ink)}
+textarea{min-height:90px;font-size:12px;word-break:break-all}
+label{display:block;font-size:13px;font-weight:700;margin:10px 0 4px}
+.row{display:flex;gap:8px}.row>div{flex:1}
+button.b{background:var(--ink);color:#fff;border:0;border-radius:4px;padding:11px 16px;font:inherit;font-weight:700}
+button.b.alt{background:#fff;color:var(--ink);border:2px solid var(--ink)}
+button.b.del{background:var(--hp)}
+.acts{display:flex;gap:8px;margin-top:14px;flex-wrap:wrap}
+dialog{border:2px solid var(--ink);border-radius:8px;padding:16px;width:calc(100% - 28px);max-width:460px;max-height:88vh;overflow-y:auto}
+dialog::backdrop{background:rgba(27,35,48,.55)}
+dialog h3{margin:0 0 4px}
+#toast{position:fixed;left:50%;bottom:calc(140px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);background:var(--ink);color:#fff;
+  padding:10px 16px;border-radius:6px;font-size:14px;opacity:0;pointer-events:none;transition:opacity .2s}
+#toast.on{opacity:1}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<header><h1>Blokees Battle Sheet</h1></header>
+<main>
+  <section id="daftar" class="on"><div id="chars"></div></section>
+  <section id="skill"><div id="skills"></div></section>
+  <section id="panduan">
+    <div class="box"><h3>Cara pakai</h3>
+      <ul>
+        <li>Di tab <b>Karakter</b>, ketuk <b>Tambah karakter</b> untuk membuat kartu baru. Ketuk kartu untuk mengubah atau menghapusnya.</li>
+        <li>Di tab <b>Skill</b>, simpan skill beserta deskripsi efeknya. Nama skill muncul sebagai saran saat mengisi kartu karakter.</li>
+        <li>Setiap karakter punya 3 slot skill: dasar, menengah, dan pamungkas.</li>
+      </ul></div>
+    <div class="box"><h3>Arti statistik</h3>
+      <ul>
+        <li><b>HP</b>: daya tahan karakter.</li>
+        <li><b>ATK</b>: bonus serangan yang ditambahkan ke lemparan.</li>
+        <li><b>DEF</b>: nilai yang harus dilampaui agar serangan mengenai.</li>
+        <li><b>MOV</b>: jarak gerak per giliran.</li>
+      </ul></div>
+    <div class="box"><h3>Cadangkan dan pulihkan</h3>
+      <p>Data tersimpan di perangkat ini. Salin kode cadangan untuk memindahkannya ke perangkat lain atau teman.</p>
+      <div class="acts"><button class="b" id="copyBk">Salin kode cadangan</button></div>
+      <label for="restoreTxt">Tempel kode di sini</label>
+      <textarea id="restoreTxt" placeholder="BBS1:..."></textarea>
+      <div class="acts"><button class="b alt" id="restoreBtn">Pulihkan data</button></div>
+      <p id="restoreNote" style="color:var(--mute)"></p>
+    </div>
+  </section>
+</main>
+<button class="fab" id="fab">Tambah karakter</button>
+<nav>
+  <button data-t="daftar" class="on">Karakter</button>
+  <button data-t="skill">Skill</button>
+  <button data-t="panduan">Panduan</button>
+</nav>
+<div id="toast"></div>
+
+<dialog id="dChar">
+  <form method="dialog" id="fChar" onsubmit="return false">
+    <h3 id="dCharT">Karakter</h3>
+    <label for="cName">Nama</label><input id="cName" required maxlength="30">
+    <label for="cType">Tipe</label><input id="cType" maxlength="20" value="Standar">
+    <div class="row">
+      <div><label for="cHp">HP</label><input id="cHp" type="number" inputmode="numeric"></div>
+      <div><label for="cAtk">ATK</label><input id="cAtk" type="number" inputmode="numeric"></div>
+    </div>
+    <div class="row">
+      <div><label for="cDef">DEF</label><input id="cDef" type="number" inputmode="numeric"></div>
+      <div><label for="cMov">MOV</label><input id="cMov" type="number" inputmode="numeric"></div>
+    </div>
+    <label for="cS1">Skill dasar</label><input id="cS1" list="skillList" maxlength="30">
+    <label for="cS2">Skill menengah</label><input id="cS2" list="skillList" maxlength="30">
+    <label for="cS3">Skill pamungkas</label><input id="cS3" list="skillList" maxlength="30">
+    <datalist id="skillList"></datalist>
+    <div class="acts">
+      <button class="b" id="saveChar">Simpan karakter</button>
+      <button class="b del" id="delChar" type="button">Hapus karakter</button>
+      <button class="b alt" id="cancelChar" type="button">Batal</button>
+    </div>
+  </form>
+</dialog>
+
+<dialog id="dSkill">
+  <form method="dialog" id="fSkill" onsubmit="return false">
+    <h3 id="dSkillT">Skill</h3>
+    <label for="sName">Nama skill</label><input id="sName" maxlength="30">
+    <label for="sDesc">Efek</label><textarea id="sDesc" style="font-size:15px;word-break:normal" maxlength="400"></textarea>
+    <div class="acts">
+      <button class="b" id="saveSkill">Simpan skill</button>
+      <button class="b del" id="delSkill" type="button">Hapus skill</button>
+      <button class="b alt" id="cancelSkill" type="button">Batal</button>
+    </div>
+  </form>
+</dialog>
+
+<script>
+(function(){
+  var KEY='bbs.v1', $=function(i){return document.getElementById(i)};
+  var S={chars:[],skills:[]}, tab='daftar', editC=null, editS=null;
+
+  function uid(){return Date.now().toString(36)+Math.random().toString(36).slice(2,6)}
+  function seed(){
+    S.skills=['Pukulan','Heavy Strike','Final Strike','Tembakan Cepat','Beam','Ultimate Beam'].map(function(n){return{id:uid(),name:n,desc:''}});
+    S.chars=[
+      {id:uid(),name:'Zero',type:'Standar',hp:27,atk:4,def:11,mov:5,sk:['Pukulan','Heavy Strike','Final Strike']},
+      {id:uid(),name:'Tiga',type:'Standar',hp:21,atk:4,def:12,mov:5,sk:['Tembakan Cepat','Beam','Ultimate Beam']}
+    ];
+  }
+  function load(){
+    try{var r=localStorage.getItem(KEY); if(r){var d=JSON.parse(r); if(d&&d.chars&&d.skills){S=d;return}}}catch(e){}
+    seed(); save();
+  }
+  function save(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){toast('Penyimpanan gagal')}}
+  function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})}
+  function num(v){var n=parseInt(v,10);return isNaN(n)?0:n}
+  function toast(t){var e=$('toast');e.textContent=t;e.classList.add('on');setTimeout(function(){e.classList.remove('on')},1800)}
+
+  function render(){
+    var c=$('chars');
+    c.innerHTML=S.chars.length?S.chars.map(function(h){
+      var sk=(h.sk||[]).filter(Boolean).map(function(s){return'<span class="chip">'+esc(s)+'</span>'}).join('');
+      return'<div class="card" data-id="'+h.id+'"><div class="top"><div class="ini">'+esc((h.name||'?').charAt(0).toUpperCase())+'</div>'
+      +'<div><h2>'+esc(h.name)+'</h2><small>'+esc(h.type)+'</small></div></div>'
+      +'<div class="stats"><div class="st hp"><b>'+h.hp+'</b><span>HP</span></div>'
+      +'<div class="st atk"><b>'+(h.atk>=0?'+':'')+h.atk+'</b><span>ATK</span></div>'
+      +'<div class="st def"><b>'+h.def+'</b><span>DEF</span></div>'
+      +'<div class="st mov"><b>'+h.mov+'</b><span>MOV</span></div></div>'
+      +'<div class="chips">'+sk+'</div></div>';
+    }).join(''):'<div class="empty">Belum ada karakter. Ketuk Tambah karakter untuk membuat yang pertama.</div>';
+    var s=$('skills');
+    s.innerHTML=S.skills.length?S.skills.map(function(k){
+      return'<div class="card" data-id="'+k.id+'"><div class="skill"><h2>'+esc(k.name)+'</h2></div><p style="margin:4px 0 0;color:var(--mute);font-size:14px">'+(esc(k.desc)||'Belum ada deskripsi efek.')+'</p></div>';
+    }).join(''):'<div class="empty">Belum ada skill. Ketuk Tambah skill untuk membuat yang pertama.</div>';
+    $('skillList').innerHTML=S.skills.map(function(k){return'<option value="'+esc(k.name)+'">'}).join('');
+    $('fab').style.display=tab==='panduan'?'none':'block';
+    $('fab').textContent=tab==='skill'?'Tambah skill':'Tambah karakter';
+  }
+
+  function setTab(t){
+    tab=t;
+    document.querySelectorAll('section').forEach(function(x){x.classList.toggle('on',x.id===t)});
+    document.querySelectorAll('nav button').forEach(function(b){b.classList.toggle('on',b.dataset.t===t)});
+    render();
+  }
+  document.querySelectorAll('nav button').forEach(function(b){b.onclick=function(){setTab(b.dataset.t)}});
+
+  function openChar(id){
+    editC=id; var h=S.chars.filter(function(x){return x.id===id})[0]||{name:'',type:'Standar',hp:20,atk:0,def:10,mov:5,sk:['','','']};
+    $('dCharT').textContent=id?'Ubah karakter':'Karakter baru';
+    $('cName').value=h.name;$('cType').value=h.type;$('cHp').value=h.hp;$('cAtk').value=h.atk;$('cDef').value=h.def;$('cMov').value=h.mov;
+    $('cS1').value=h.sk[0]||'';$('cS2').value=h.sk[1]||'';$('cS3').value=h.sk[2]||'';
+    $('delChar').style.display=id?'':'none'; $('delChar').textContent='Hapus karakter';
+    $('dChar').showModal();
+  }
+  $('saveChar').onclick=function(){
+    var n=$('cName').value.trim(); if(!n){toast('Isi nama karakter');return}
+    var o={id:editC||uid(),name:n,type:$('cType').value.trim()||'Standar',hp:num($('cHp').value),atk:num($('cAtk').value),def:num($('cDef').value),mov:num($('cMov').value),
+      sk:[$('cS1').value.trim(),$('cS2').value.trim(),$('cS3').value.trim()]};
+    if(editC){S.chars=S.chars.map(function(x){return x.id===editC?o:x})}else{S.chars.push(o)}
+    save();$('dChar').close();render();toast('Karakter disimpan');
+  };
+  $('delChar').onclick=function(){
+    if($('delChar').dataset.arm!==editC){$('delChar').dataset.arm=editC;$('delChar').textContent='Ketuk lagi untuk menghapus';return}
+    S.chars=S.chars.filter(function(x){return x.id!==editC});save();$('dChar').close();$('delChar').dataset.arm='';render();toast('Karakter dihapus');
+  };
+  $('cancelChar').onclick=function(){$('dChar').close()};
+  $('chars').onclick=function(e){var c=e.target.closest('.card');if(c)openChar(c.dataset.id)};
+
+  function openSkill(id){
+    editS=id; var k=S.skills.filter(function(x){return x.id===id})[0]||{name:'',desc:''};
+    $('dSkillT').textContent=id?'Ubah skill':'Skill baru';
+    $('sName').value=k.name;$('sDesc').value=k.desc;
+    $('delSkill').style.display=id?'':'none';$('delSkill').textContent='Hapus skill';
+    $('dSkill').showModal();
+  }
+  $('saveSkill').onclick=function(){
+    var n=$('sName').value.trim(); if(!n){toast('Isi nama skill');return}
+    var o={id:editS||uid(),name:n,desc:$('sDesc').value.trim()};
+    if(editS){S.skills=S.skills.map(function(x){return x.id===editS?o:x})}else{S.skills.push(o)}
+    save();$('dSkill').close();render();toast('Skill disimpan');
+  };
+  $('delSkill').onclick=function(){
+    if($('delSkill').dataset.arm!==editS){$('delSkill').dataset.arm=editS;$('delSkill').textContent='Ketuk lagi untuk menghapus';return}
+    S.skills=S.skills.filter(function(x){return x.id!==editS});save();$('dSkill').close();$('delSkill').dataset.arm='';render();toast('Skill dihapus');
+  };
+  $('cancelSkill').onclick=function(){$('dSkill').close()};
+  $('skills').onclick=function(e){var c=e.target.closest('.card');if(c)openSkill(c.dataset.id)};
+  $('fab').onclick=function(){tab==='skill'?openSkill(null):openChar(null)};
+
+  function encode(){return'BBS1:'+btoa(unescape(encodeURIComponent(JSON.stringify(S))))}
+  function decode(t){
+    t=t.trim(); if(t.indexOf('BBS1:')!==0)throw 0;
+    var d=JSON.parse(decodeURIComponent(escape(atob(t.slice(5)))));
+    if(!d||!Array.isArray(d.chars)||!Array.isArray(d.skills))throw 0; return d;
+  }
+  $('copyBk').onclick=function(){
+    var code=encode();
+    function fb(){var t=document.createElement('textarea');t.value=code;document.body.appendChild(t);t.select();try{document.execCommand('copy');toast('Kode cadangan disalin')}catch(e){toast('Gagal menyalin')}t.remove()}
+    if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(code).then(function(){toast('Kode cadangan disalin')},fb)}else fb();
+  };
+  $('restoreBtn').onclick=function(){
+    var b=$('restoreBtn');
+    try{var d=decode($('restoreTxt').value)}catch(e){$('restoreNote').textContent='Kode tidak valid. Pastikan kode ditempel utuh, diawali BBS1:';return}
+    if(b.dataset.arm!=='1'){b.dataset.arm='1';b.textContent='Ketuk lagi untuk mengganti data saat ini';return}
+    S=d;save();b.dataset.arm='';b.textContent='Pulihkan data';$('restoreTxt').value='';$('restoreNote').textContent='Data dipulihkan: '+S.chars.length+' karakter, '+S.skills.length+' skill.';render();
+  };
+
+  // Tombol kembali Android: tutup dialog, pindah ke tab Karakter, lalu keluar
+  try{
+    var A=window.Capacitor&&window.Capacitor.Plugins&&window.Capacitor.Plugins.App;
+    if(A&&A.addListener){A.addListener('backButton',function(){
+      var d=document.querySelector('dialog[open]');
+      if(d){d.close();return}
+      if(tab!=='daftar'){setTab('daftar');return}
+      A.exitApp();
+    })}
+  }catch(e){}
+
+  load();render();
+})();
+</script>
+</body>
+</html>

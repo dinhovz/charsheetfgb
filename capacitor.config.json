@@ -1,0 +1,7 @@
+{
+  "appId": "com.dinhovz.charsheetfgb",
+  "appName": "Blokees Battle Sheet",
+  "webDir": "www",
+  "backgroundColor": "#E9ECF1",
+  "android": { "allowMixedContent": false }
+}
